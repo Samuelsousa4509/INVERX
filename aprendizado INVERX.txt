@@ -1,0 +1,1720 @@
+================================================================================
+                    APRENDIZADO INVERX
+          ESPECIALISTA EM INVERSORES DE FREQUÊNCIA (VFD / AC Drive)
+================================================================================
+
+PROJETO: INVERX 2.0
+DATA: 12/12/2026
+FORMATO: Guia técnico completo de consulta rápida e referencia
+IDIOMA: Português do Brasil
+
+================================================================================
+AVISO IMPORTANTE SOBRE O ESCOPO
+================================================================================
+
+Este documento sintetiza o conhecimento sobre inversores de frequência das
+PRINCIPAIS marcas do mercado global e das marcas mais utilizadas no Brasil.
+
+É impossível cobrir LITERALMENTE "cada marca que existe no mercado", pois
+existem centenas de fabricantes, milhares de modelos e cada modelo pode ter
+várias versões de firmware com parâmetros e códigos de erro diferentes.
+
+Este documento cobre as marcas mais relevantes com detalhes (WEG, Siemens,
+Schneider Electric, ABB, Danfoss, Mitsubishi Electric, Yaskawa,
+Allen-Bradley/Rockwell, Delta Electronics, Omron e outras) e fornece o
+METODOLOGIA para localizar e interpretar as informações de QUALQUER outra
+marca/modelo que não esteja listada aqui.
+
+Sempre que houver dúvida sobre um modelo específico, consulte o manual de
+programação (Programming Guide) e o manual de falhas/alarme do fabricante.
+Os códigos de erro variam entre séries e versões de firmware.
+
+================================================================================
+SUMÁRIO
+================================================================================
+
+1. FUNDAMENTOS DO INVERSOR DE FREQUÊNCIA
+   1.1 O que é um inversor de frequência (VFD)
+   1.2 Princípio de funcionamento (retificador, barramento CC, inversor PWM)
+   1.3 Partes principais de um inversor
+   1.4 Tipos de controle (V/f, Vetorial sensorless, Vetorial com encoder)
+   1.5 IHM - Interface Homem-Máquina (teclado/display)
+
+2. COMO CONFIGURAR UM INVERSOR - PASSO A PASSO GERAL
+   2.1 Checklist pré-energização
+   2.2 Dados de placa do motor
+   2.3 Seleção do modo de controle
+   2.4 Parâmetros obrigatórios de primeira configuração
+   2.5 Rampas de aceleração e desaceleração
+   2.6 Corrente nominal e proteção térmica do motor
+   2.7 Comandos de partida/parada (local vs remoto)
+   2.8 Entradas e saídas digitais e analógicas
+   2.9 Salvar parâmetros e resetar para padrão de fábrica
+
+3. COMO COLOCAR CÓDIGOS DE PARAMETRIZAÇÃO NO IHM
+   3.1 Navegação no IHM (modo monitoramento x modo parâmetros)
+   3.2 Como alterar um parâmetro (geral)
+   3.3 Exemplos práticos por marca (WEG, Siemens, ABB, Danfoss, etc.)
+   3.4 Como salvar alterações
+   3.5 Como resetar para padrão de fábrica por marca
+   3.6 Como acessar o histórico de falhas
+
+4. GUIA POR MARCA - MODELOS, PARÂMETROS E CÓDIGOS DE ERRO
+   4.1 WEG (Brasil) - CFW100, CFW300, CFW500, CFW11, CFW700, CFW900, SSW
+   4.2 Siemens - Sinamics V20, G120, G120C, G120P, G120X, S120, Micromaster 440
+   4.3 Schneider Electric - Altivar ATV12, ATV320, ATV340, ATV600, ATV900
+   4.4 ABB - ACS150, ACS310, ACS355, ACS510, ACS550, ACS580, ACS880, ACH580
+   4.5 Danfoss - VLT FC100, FC200, FC300, FC301, FC302, VACON, iC2 Micro
+   4.6 Mitsubishi Electric - FR-A800, FR-A700, FR-F800, FR-E800, FR-E700, FR-D700
+   4.7 Yaskawa - V1000, J1000, A1000, GA500, GA700, GA800, P1000, U1000
+   4.8 Allen-Bradley (Rockwell) - PowerFlex 4, 4M, 525, 527, 753, 755
+   4.9 Delta Electronics - VFD-M, VFD-E, VFD-EL, VFD-MS300, VFD-C2000
+   4.10 Omron - 3G3MX2, 3G3RX, 3G3RX2, 3G3JV, 3G3MV
+   4.11 Lenze - i500, i700, 8200 series
+   4.12 SEW Eurodrive - Movitrac, Movidrive
+   4.13 Fuji Electric - FRENIC-Ace, FRENIC-Mini, FRENIC-Multi, FRENIC-Eco
+   4.14 Outras marcas (Hitachi, Toshiba, LG, Nidec/Control Techniques, etc.)
+
+5. TABELA COMPARATIVA DE CÓDIGOS DE ERRO COMUNS (PADRÃO DA INDÚSTRIA)
+   5.1 Sobrecorrente (Overcurrent)
+   5.2 Sobretensão no barramento CC (DC Bus Overvoltage)
+   5.3 Subtensão no barramento CC (DC Bus Undervoltage)
+   5.4 Sobretemperatura (Inverter/Motor Overheat)
+   5.5 Falha de terra (Ground Fault)
+   5.6 Curto-circuito (Short Circuit)
+   5.7 Perda de fase (Phase Loss)
+   5.8 Sobrecarga do motor (Motor Overload)
+   5.9 Erro de comunicação (Communication Fault)
+   5.10 Erro de autotuning (Auto-tuning Fault)
+   5.11 Erro de parâmetros/EEPROM (Parameter/Memory Fault)
+
+6. CHECKLIST DE MANUTENÇÃO PREVENTIVA E SEGURANÇA
+   6.1 Segurança elétrica (Lockout/Tagout, descarga do barramento CC)
+   6.2 Manutenção preventiva periódica
+   6.3 Teste de isolamento (Megger)
+   6.4 Quando NÃO resetar uma falha repetidamente
+
+7. GLOSSÁRIO DE TERMOS TÉCNICOS
+
+8. COMO USAR ESTE DOCUMENTO E LIMITAÇÕES
+
+================================================================================
+1. FUNDAMENTOS DO INVERSOR DE FREQUÊNCIA
+================================================================================
+
+1.1 O QUE É UM INVERSOR DE FREQUÊNCIA (VFD)
+------------------------------------------------------------
+Um inversor de frequência (também chamado de VFD - Variable Frequency Drive,
+variador de frequência, drive de CA ou conversor de frequência) é um
+dispositivo eletrônico de potência que controla a velocidade, o torque e o
+senso de rotação de um motor elétrico de corrente alternada (CA), variando a
+frequência e a tensão fornecidas ao motor.
+
+A fórmula da velocidade síncrona de um motor de indução é:
+    Ns = 120 × f / p
+Onde:
+    Ns = velocidade síncrona (rpm)
+    f  = frequência da rede (Hz)
+    p  = número de pares de polos do motor
+
+Ao variar a frequência (f), o inversor controla diretamente a velocidade do
+motor.
+
+Aplicações típicas: bombas, ventiladores, compressores, esteiras, agitadores,
+guindastes, esteiras transportadoras, extrusoras, entre outros.
+
+Vantagens:
+- Economia de energia (especialmente em bombas e ventiladores com controle de
+  vazão por velocidade)
+- Partida suave (reduz corrente de pico e estresse mecânico)
+- Controle preciso de velocidade e torque
+- Redução de desgaste mecânico
+- Controle remoto e automação integrada
+
+1.2 PRINCÍPIO DE FUNCIONAMENTO
+------------------------------------------------------------
+Um inversor de frequência típico tem três blocos principais:
+
+a) RETIFICADOR (entrada CA -> CC)
+   Converte a tensão alternada da rede (monofásica ou trifásica) em corrente
+   contínua. Pode ser um retificador controlado (SCR) ou não controlado
+   (diodos/pontes de diodos).
+
+b) BARRAMENTO CC (DC Link / Intermediate Circuit)
+   Filtra e armazena a energia contínua através de um capacitor de barramento.
+   A tensão do barramento CC é aproximadamente 1,35 vezes a tensão linha-linha
+   da rede CA (ex.: rede 380V -> barramento CC ~ 513V nominal).
+
+c) INVERSOR (CC -> CA variável)
+   Utiliza transistores de potência (IGBTs - Insulated Gate Bipolar
+   Transistors) operados por modulação por largura de pulso (PWM) para
+   sintetizar uma onda senoidal de frequência e tensão variáveis, que é
+   aplicada ao motor.
+
+Blocos auxiliares:
+- Fonte de alimentação interna (24V CC para controle)
+- Placa de controle / CPU (executa algoritmos de controle e proteção)
+- IHM (Interface Homem-Máquina / teclado / display)
+- Circuitos de proteção (sobrecorrente, sobretensão, subtensão, superaquecimento,
+  falha de terra, curto-circuito)
+- Resistência de frenagem e chopper (opcional, para dissipar energia regenerativa)
+
+1.3 PARTES PRINCIPAIS DE UM INVERSOR
+------------------------------------------------------------
+- L1, L2, L3 (ou L, N): Entrada de alimentação da rede
+- U/T1, V/T2, W/T3: Saída para o motor
+- P/+ , N/- ou DC+: Barramento CC positivo
+- P/-, PB, BR: Terminais do circuito de frenagem (resistor de frenagem)
+- DI: Entradas digitais (partida, parada, falha externa, etc.)
+- DO: Saídas digitais (relés, sinal de falha, em marcha, etc.)
+- AI: Entradas analógicas (referência de velocidade 0-10V, 4-20mA)
+- AO: Saídas analógicas
+- RS485 / Modbus / Ethernet / Profibus / Profinet / CANopen: Comunicação
+- STO: Safe Torque Off (segurança funcional - remoção de torque seguro)
+- Encoder: Realimentação de velocidade (controle mal fechado)
+- IHM/Teclado: Display e teclado para programação e operação local
+
+1.4 TIPOS DE CONTROLE
+------------------------------------------------------------
+
+a) V/f linear (controle escalar)
+   - Relação fixa entre tensão e frequência (curva linear).
+   - Simples, robusto, baixo custo.
+   - Usado em bombas, ventiladores, aplicações de múltiplos motores.
+   - Não oferece torque elevado em baixa velocidade.
+   - WEG CFW11 P0202 = 0; Siemens G120 P1300 = 0.
+
+b) V/f quadrático (curva quadrática)
+   - Tensão varia ao quadrado da frequência.
+   - Ideal para cargas de torque variável (ventiladores, bombas centrífugas).
+   - WEG CFW11 P0202 = ajuste de curva V/f; Siemens G120 P1300 = 2.
+
+c) Vetorial sensorless (sem encoder)
+   - Estima o fluxo e o rotor matematicamente.
+   - Bom torque em baixa velocidade, boa regulação de velocidade.
+   - Usado em aplicações gerais industriais.
+   - WEG CFW11 P0202 = 5 (VVW) ou 3 (Sensorless); Siemens G120 P1300 = 20 (SLVC).
+
+d) Vetorial com encoder (mal fechada)
+   - Requer encoder no motor para realimentação exata de velocidade e posição.
+   - Controle de torque preciso, posicionamento, alta dinâmica.
+   - Usado em guindastes, extrusoras, aplicações de precisão.
+
+1.5 IHM - INTERFACE HOMEM-MÁQUINA
+------------------------------------------------------------
+A IHM é o teclado/display embutido no inversor, usado para:
+- Visualizar parâmetros de operação (frequência de saída, corrente, tensão,
+  frequência de referência, status)
+- Alterar parâmetros de configuração
+- Iniciar e parar o motor localmente
+- Visualizar códigos de falha e alarme
+- Acessar histórico de falhas
+
+Componentes típicos da IHM:
+- Display alfanumérico (7 segmentos) ou gráfico (LCD)
+- LEDs de status (RUN, STOP, FAULT/ALARM, FWD, REV, LOCAL/REMOTE)
+- Teclas: UP/DOWN (navegar e alterar valores), SET/ENTER (confirmar),
+  MODE/PROG (entrar/sair do modo parâmetros), JOG, RUN, STOP/RESET
+- Potenciômetro (em alguns modelos compactos)
+
+Nota: Nomes de IHM variam por marca:
+- WEG: HMI / IHM remota (ex.: HMI-03 para CFW500)
+- Siemens: BOP-2 (Basic Operator Panel), IOP (Intelligent Operator Panel)
+- ABB: ACS-AP-S / ACS-AP-W (Assistant/Smart Control Panel)
+- Schneider: Graphic Keypad / SoMove (software)
+- Danfoss: LCP 102 (Local Control Panel)
+- Mitsubishi: FR-DU08, FR-LU08 (operation panel)
+- Yaskawa: Digital Operator (JVOP-180)
+- Allen-Bradley: LCD HIM (Human Interface Module)
+- Delta: Keypad embutido
+
+================================================================================
+2. COMO CONFIGURAR UM INVERSOR - PASSO A PASSO GERAL
+================================================================================
+
+2.1 CHECKLIST PRÉ-ENERGIZAÇÃO
+------------------------------------------------------------
+Antes de energizar o inversor pela primeira vez:
+
+[ ] Verificar a tensão de alimentação da rede (220V, 380V, 440V, 480V, 690V)
+    e conferir se corresponde à etiqueta do inversor.
+[ ] Verificar se o inversor está dimensionado para a potência do motor.
+[ ] Conferir a fiação de entrada (L1/L2/L3) e saída (U/V/W) do motor.
+[ ] Verificar se não há ferramentas, fios soltos ou materiais condutores
+    dentro do inversor.
+[ ] Apertar todos os bornes de potência e controle (torque conforme manual).
+[ ] Verificar o jumper P-P1 (Mitsubishi) ou similar de pré-carga / ter/no-ter.
+[ ] Verificar se o motor pode ser operado (eixo livre, acoplamento correto,
+    carga desconectada se possível para primeiro teste).
+[ ] Configurar proteção externa (disjuntor, fusíveis, contator se necessário).
+[ ] Não instalar capacitores de correção de fator de potência na SAÍDA do
+    inversor (entre inversor e motor).
+[ ] Verificar aterramento adequado (grounding) do inversor e do motor.
+
+2.2 DADOS DE PLACA DO MOTOR (OBRIGATÓRIOS)
+------------------------------------------------------------
+Antes de ligar, anote da placa do motor:
+- Potência nominal (CV ou kW)
+- Tensão nominal (220V, 380V, 440V, etc.) e conexão (Estrela ou Delta)
+- Corrente nominal (A)
+- Frequência nominal (50 Hz ou 60 Hz)
+- RPM nominal (velocidade de rotação)
+- Fator de serviço (SF)
+- Classe de isolamento
+- Conexão: Estrela (Y) ou Delta (Δ)
+
+Esses dados devem ser inseridos nos parâmetros de dados do motor do inversor
+para que a proteção térmica e o controle funcionem corretamente.
+
+2.3 SELEÇÃO DO MODO DE CONTROLE
+------------------------------------------------------------
+Escolha conforme a aplicação:
+- V/f linear: bombas, ventiladores, cargas simples.
+- Vetorial sensorless: aplicações gerais, necessidade de torque em baixa velocidade.
+- Vetorial com encoder: posicionamento, guindastes, alta precisão.
+
+O modo de controle geralmente exige autotuning (identificação do motor) quando
+usado controle vetorial.
+
+2.4 PARÂMETROS OBRIGATÓRIOS DE PRIMEIRA CONFIGURAÇÃO
+------------------------------------------------------------
+Em praticamente todo inversor, configure pelo menos:
+
+1. Modo de controle (V/f ou vetorial)
+2. Tensão nominal do motor
+3. Corrente nominal do motor
+4. Frequência nominal do motor
+5. RPM nominal do motor
+6. Potência nominal do motor
+7. Frequência mínima de operação
+8. Frequência máxima de operação
+9. Tempo de rampa de aceleração
+10. Tempo de rampa de desaceleração
+11. Fonte de referência de frequência (teclado, terminal, rede, potenciômetro)
+12. Fonte de comando de partida/parada (teclado, terminal, rede)
+13. Torque boost (se V/f)
+14. Proteção contra sobrecarga do motor (nível da corrente térmica eletrônica)
+
+2.5 RAMPAS DE ACELEARÇÃO E DESACELERAÇÃO
+------------------------------------------------------------
+- Rampa de aceleração: tempo para ir de 0 Hz à frequência máxima.
+  Se for muito curta -> sobrecorrente na partida (erro F001/F0001/E.OC1/oc).
+- Rampa de desaceleração: tempo para ir da frequência máxima a 0 Hz.
+  Se for muito curta com carga de inércia alta -> sobretensão no barramento CC
+  por regeneração (erro F004/F0002/E.OV1/ov).
+- Ajuste rampas conforme a inércia da carga. Carga pesada = rampas mais longas.
+
+2.6 CORRENTE NOMINAL E PROTEÇÃO TÉRMICA
+------------------------------------------------------------
+- Insira a corrente exata da placa do motor no parâmetro de corrente nominal.
+- Configure o nível de proteção contra sobrecarga (geralmente 100-105% da
+  corrente nominal).
+- O inversor modela a temperatura do motor (ETR - Electronic Thermal Relay)
+  e desliga se houver sobrecarga prolongada.
+
+2.7 COMANDOS DE PARTIDA/PARADA (LOCAL vs REMOTO)
+------------------------------------------------------------
+- LOCAL: Comando via teclado IHM (tecla RUN/STOP).
+- REMOTO: Comando via terminais de entrada digital, potenciômetro, rede de
+  comunicação (Modbus, Profibus, etc.) ou CLP.
+- O parâmetro de fonte de comando determina de onde o inversor aceita o
+  sinal de partida.
+
+2.8 ENTRADAS E SAÍDAS DIGITAIS E ANALÓGICAS
+------------------------------------------------------------
+Entradas digitais típicas:
+- DI1: Partida/Parada (Run/Stop)
+- DI2: Sentido de rotação (FWD/REV)
+- DI3: Falha externa / Reset de falha
+- DI4: Velocidade fixa 1 / Jog
+- DI5: Ativa/desativa rampa
+
+Saídas digitais típicas (relés):
+- RO1: Inversor em falha (Fault)
+- RO2: Em marcha (Run)
+- RO3: Alcançou a frequência (Frequency reached)
+
+Entradas analógicas:
+- AI1: Referência de velocidade (0-10V ou 4-20mA)
+- AI2: Referência secundária ou feedback
+
+2.9 SALVAR PARÂMETROS E RESETAR PARA PADRÃO DE FÁBRICA
+------------------------------------------------------------
+- Após alterar parâmetros, SALVE (muitos modelos salvam automaticamente ao
+  pressionar Enter/SET; outros exigem gravação explícita).
+- Para resetar para padrão de fábrica: existe um parâmetro específico ou
+  sequência de teclas no IHM (varia por marca - veja seção 3.5).
+- Atenção: reset de fábrica apaga todos os ajustes personalizados.
+
+================================================================================
+3. COMO COLOCAR CÓDIGOS DE PARAMETRIZAÇÃO NO IHM
+================================================================================
+
+3.1 NAVEGAÇÃO NO IHM (MODO MONITORAMENTO x MODO PARÂMETROS)
+------------------------------------------------------------
+A maioria dos inversores tem dois modos principais:
+
+a) MODO MONITORAMENTO (exibição de operação):
+   - Mostra frequência de saída, corrente, tensão do barramento CC, status.
+   - É a tela inicial ao energizar.
+   - Pode permitir alterar a frequência de referência local (se habilitado).
+
+b) MODO PARÂMETROS (programação):
+   - Acessado por tecla MODE/PROG/PRG ou similar.
+   - Navega por grupos de parâmetros (ex.: grupo P, grupo A, grupo C, grupo
+     b, grupo 15, grupo 99, etc. conforme marca).
+   - Permite ler e gravar valores de parâmetros.
+
+3.2 COMO ALTERAR UM PARÂMETRO (GERAL)
+------------------------------------------------------------
+Procedimento geral (válido para a maioria dos teclados):
+
+1. Aperte a tecla de entrar no modo parâmetros (MODE/PROG/PRG).
+2. Navegue com UP/DOWN até o número do parâmetro desejado (ex.: P100).
+3. Aperte SET/ENTER para exibir o valor atual do parâmetro.
+4. Use UP/DOWN para alterar o valor.
+   - Em alguns modelos, pressione UP+DOWN simultaneamente para editar
+     dígito por dígito (ex.: Omron MX2).
+   - Em alguns, use teclas de seta esquerda/direita para mover o cursor.
+5. Aperte SET/ENTER para gravar o novo valor.
+   - O display pode piscar ou mostrar "End"/"Store"/"OK" confirmando a gravação.
+6. Aperte MODE/PROG para voltar ao nível anterior ou sair.
+
+Exemplo (WEG CFW500): para definir frequência mínima no P133:
+- Entre em Programação -> P133 -> ENTER -> mostra valor -> altere com
+  UP/DOWN -> ENTER para gravar.
+
+3.3 EXEMPLOS PRÁTICOS POR MARCA
+------------------------------------------------------------
+
+WEG CFW500/CFW300:
+- Teclas: Menu, ↑, ↓, Enter (SET), Local/Remote, Jog, Run, Stop.
+- Acesse parâmetros pelo grupo P (ex.: P000, P100, P133).
+- Pressione Enter para entrar no parâmetro, altere com ↑/↓, Enter para gravar.
+- P0202 = modo de controle (CFW11). P100 = rampa aceleração. P101 = desaceleração.
+- P0296 = tensão de rede. P0004 = tensão barramento CC (leitura).
+
+Siemens Sinamics G120 (BOP-2):
+- Teclas: ▲, ▼, ↔ (seta esquerda/direita), P (parâmetro), FN (função),
+  arrow right/left, OK.
+- Pressione P para entrar nos parâmetros (ex.: r0000, p0003, p1120).
+- Use ▲/▼ para navegar, OK para entrar/editar, ▲/▼ para alterar, OK para salvar.
+- p1120 = rampa de aceleração, p1121 = rampa de desaceleração, p1300 = modo controle.
+- Parâmetros "r" são somente leitura (read-only), "p" são graváveis.
+
+Schneider Altivar ATV320 (teclado gráfico):
+- Navegação por menus: drC (configuração), I-O (entradas/saídas), SEt (configurações),
+  FUn (funções), FLT (falhas), etc.
+- Use setas para navegar, ENTER para selecionar, ▲/▼ para alterar valores.
+- Acesso rápido por códigos (ex.: FrH = frequência máxima, ACC = aceleração, DEC = desaceleração).
+- SoMove é o software PC para parametrização avançada.
+
+ABB ACS580/ACS880 (painel de controle):
+- Painel com tela e teclas de navegação (setas, OK, ←).
+- Parâmetros organizados em grupos (ex.: grupo 99 = dados do motor, grupo 23 =
+  referências, grupo 30 = limites de falha, grupo 04 = registro de falhas).
+- Pressione OK para entrar no grupo/parâmetro, setas para alterar, OK para salvar.
+- Drive Composer é o software PC para comissionamento.
+
+Danfoss VLT FC (LCP 102):
+- Teclas: [▲], [▼], [◄], [►], [OK], [Hand On], [Off], [Auto On].
+- Parâmetros numerados (ex.: 15-00, 3-00, 4-10).
+- Pressione [OK] para entrar no parâmetro, [▲]/[▼] para alterar, [OK] para salvar.
+- Quick Menu para configuração rápida.
+
+Mitsubishi FR-A800/FR-E800:
+- Painel de operação com teclas [MODE], [SET], [▲], [▼], [RUN], [STOP/RESET].
+- Parâmetros Pr.xx (ex.: Pr.7 aceleração, Pr.8 desaceleração, Pr.9 térmico eletrônico).
+- Pressione [MODE] para selecionar o número do parâmetro, [SET] para ler o valor,
+  [▲]/[▼] para alterar, [SET] para gravar.
+- Pr.ALLC = inicialização (reset de todos os parâmetros).
+
+Yaskawa V1000/A1000/GA700:
+- Digital operator com teclas [MODE], [DATA/ENTER], [▲], [▼], [JOG], [RUN], [STOP].
+- Parâmetros em grupos (ex.: grupo b1, grupo C1, grupo L2, grupo n).
+- Pressione [MODE] para navegar grupos, [DATA/ENTER] para entrar no parâmetro,
+  [▲]/[▼] para alterar, [DATA/ENTER] para gravar.
+- C101 = aceleração, C102 = desaceleração, L2-05 = nível detecção subtensão.
+
+Allen-Bradley PowerFlex 525:
+- HIM (Human Interface Module) com tela LCD e teclas de navegação.
+- Parâmetros numerados (ex.: b001, A530, P031).
+- Navegue com setas, pressione Enter/SEL para editar, altere com setas ▲/▼,
+  pressione Enter para salvar.
+- b005 = tensão barramento CC (leitura). A530 = torque boost.
+- F007 = código da última falha.
+
+Delta VFD-MS300/VFD-E:
+- Teclado com display de 7 segmentos e teclas [PROG], [DATA], [▲], [▼], [RUN], [STOP].
+- Parâmetros Pr.0x-xx (ex.: 01-12 aceleração MS300, 01-13 desaceleração).
+- Pressione [PROG] para entrar no modo programação, [▲]/[▼] para selecionar grupo,
+  [DATA] para entrar no parâmetro, [▲]/[▼] para alterar, [DATA] para gravar.
+
+Omron 3G3MX2:
+- Digital operator com teclas [SET], [▲], [▼], [>>] (shift), [RUN], [STOP/RESET].
+- Parâmetros alfanuméricos (ex.: F001, A001, b037).
+- Pressione [SET] para entrar no modo exibição de dados, [▲]/[▼] para alterar,
+  [SET] para gravar.
+- Pressione [▲]+[▼] simultaneamente para edição dígito a dígito.
+- b037 = 00 libera acesso total a todos os parâmetros.
+
+3.4 COMO SALVAR ALTERAÇÕES
+------------------------------------------------------------
+Na maioria dos inversores modernos, o valor é gravado automaticamente ao
+confirmar com Enter/SET/OK. No entanto:
+- Alguns modelos exigem salvar explicitamente para memória não volátil (EEPROM).
+- Outros salvam apenas ao desligar (se não houver perda de energia abrupta).
+- Recomenda-se: após configurar, desligue e ligue novamente para confirmar que
+  os parâmetros foram gravados corretamente.
+- Para backup: use cartão de memória (MMC/SD), software PC ou função de cópia
+  de parâmetros da IHM (ex.: Siemens MMC card, WEG memória flash, Danfoss LCP
+  cópia de parâmetros).
+
+3.5 COMO RESETAR PARA PADRÃO DE FÁBRICA POR MARCA
+------------------------------------------------------------
+- WEG CFW500/CFW300: Parâmetro P0203 = 5 (reset padrão de fábrica) ou sequência
+  específica no teclado. Consulte manual.
+- Siemens G120: p0009 = 1 (reset de parâmetros) ou p0009 = 30 (reset completo).
+  Também via BOP-2 ou STARTER/SCOUT software.
+- Schneider Altivar: parâmetro de "Configuração de fábrica" ou "Reset total"
+  no menu drC ou via SoMove.
+- ABB ACS580/ACS880: parâmetro 96.06 "Parameter restore" ou via painel de
+  controle (Main menu -> Parameter backup/restore).
+- Danfoss VLT: inicialização manual (remova energia, aguarde display desligar,
+  procedimento específico de teclas, ex.: 13-0x ou 14-5x conforme manual).
+- Mitsubishi FR: Pr.ALLC para limpar todos os parâmetros.
+- Yaskawa: A-01 ou A-03 para inicialização (depende da série).
+- Allen-Bradley PowerFlex 525: parâmetro P031 (Reset defaults).
+- Delta: parâmetro de reset de fábrica (ex.: 00-02 ou similar conforme série).
+- Omron MX2: A001/A002 ajustes, ou inicialização via parâmetro específico.
+
+3.6 COMO ACCESAR O HISTÓRICO DE FALHAS
+------------------------------------------------------------
+Quase todo inversor armazena as últimas falhas em um registro:
+- WEG: parâmetros de registro de falhas (ex.: grupo de falhas recentes).
+- Siemens: r0947 (código da falha), r0949 (valor do erro), r0948 (tempo),
+  P0952 (número de mensagens de falha).
+- ABB: grupo 04 (Fault logger), parâmetros 04.11...04.15 (valores no momento da falha).
+- Schneider: menu FLT (falhas), histórico n-1 a n-8 via SoMove ou teclado gráfico.
+- Danfoss: parâmetros 15-3x (registro de alarme, até 10 registros).
+- Mitsubishi: histórico de alarmes no painel de operação.
+- Yaskawa: U2-xx (histórico de falhas).
+- Allen-Bradley: b007 (Fault 1 Code), display de histórico no HIM.
+- Delta: registro de falhas acessível pelo teclado/manual.
+- Omron: exibição E.xx e histórico via teclado/CX-Drive.
+
+================================================================================
+4. GUIA POR MARCA - MODELOS, PARÂMETROS E CÓDIGOS DE ERRO
+================================================================================
+
+================================================================================
+4.1 WEG (Brasil)
+================================================================================
+
+MODELOS PRINCIPAIS:
+- CFW100: Microinversor, 0,25 a 2 cv, monofásico 100-127V ou 200-240V, trifásico.
+  Aplicações leves: portões automáticos, pequenas bombas, ventiladores.
+- CFW300: Até 10 cv. Pequenas e médias máquinas, esteiras, bombas centrífugas.
+- CFW500: Modular, 0,25 a 175 cv. OEMs e indústrias médias. Vetorial sensorless
+  e com encoder. Pump Genius para bombas. Slots para expansão.
+- CFW11: Alta performance, 2 a 950 cv (até 970 cv), 200-690V. Mineração, siderurgia,
+  papel e celulose. Tecnologia Vectrue, Optimal Braking, Fluxo Ótimo.
+- CFW700: Uso geral, controle vetorial, alta potência.
+- CFW900: Linha moderna, conectada, até 550 cv. Indústria 4.0, IoT, conectividade digital.
+- SSW: Soft starters (não são inversores, mas relacionados).
+
+PARÂMETROS PRINCIPAIS DE PARAMETRIZAÇÃO (WEG CFW500/CFW300):
+- P000: Status do inversor / leitura
+- P0004: Tensão do barramento CC (leitura)
+- P0135: Corrente de saída (leitura)
+- P0169, P0170: Configurações de proteção sobrecorrente
+- P0156, P0157, P0158: Sobrecarga do motor (proteção térmica)
+- P0202 (CFW11): Modo de controle (0=V/f linear, 5=VVW sensorless, 3=vetorial sensorless)
+- P0296: Tensão nominal da rede de alimentação
+- P0314: Tempo de timeout da comunicação serial
+- P100: Tempo de rampa de aceleração
+- P101: Tempo de rampa de desaceleração
+- P133: Frequência mínima de operação
+- P263: Entrada digital 1 (função: 1 = gira/para por padrão)
+- P2275: Saída digital (26 = inversor com falha, 13 = sem falha)
+- P0275: Saída digital responsável por indicação de falha
+
+CÓDIGOS DE ERRO WEG CFW300/CFW500 (mais frequentes):
+
+F001 - Sobrecorrente na aceleração
+  Descrição: Corrente de saída excedeu o limite durante a aceleração.
+  Por que deu: Rampa de aceleração muito curta (P100), carga mecânica excessiva,
+             curto-circuito no motor/cabo, parâmetros do motor incorretos.
+  Como resolver: Aumentar P100 (tempo de aceleração), verificar carga e motor,
+                 verificar isolamento do motor e cabos (megger), conferir dados
+                 de placa do motor.
+
+F002 - Sobrecorrente na desaceleração
+  Descrição: Sobrecorrente durante a desaceleração.
+  Por que deu: Rampa de desaceleração inadequada (P101), carga de inércia alta.
+  Como resolver: Aumentar P101, verificar frenagem/resistor de frenagem.
+
+F003 - Sobrecorrente em regime
+  Descrição: Sobrecorrente em regime permanente.
+  Por que deu: Motor bloqueado, sobrecarga mecânica, falha na saída.
+  Como resolver: Verificar carga mecânica, motor travado, cabo de saída.
+
+F004 - Sobretensão no barramento CC
+  Descrição: Tensão do barramento CC acima do limite.
+  Por que deu: Desaceleração muito rápida (energia regenerativa), tensão de rede alta,
+             falta de resistor de frenagem.
+  Como resolver: Aumentar P101 (desaceleração), instalar resistor de frenagem,
+                 verificar tensão de rede.
+
+F005 - Subtensão no barramento CC
+  Descrição: Tensão do barramento CC abaixo do mínimo.
+  Por que deu: Queda de tensão na rede, falha na fonte/pré-carga, fase perdida.
+  Como resolver: Verificar rede elétrica, calibre de cabos, contator de entrada,
+                 pré-carga do inversor.
+
+F0074 - Falha à terra (Ground Fault)
+  Descrição: Curto-circuito para terra em uma ou mais fases de saída.
+  Por que deu: Capacitância do cabo de motor muito alta, cabo danificado, isolamento do motor.
+  Como resolver: Verificar cabos de saída, isolamento do motor, reduzir comprimento do cabo.
+
+F0071 - Sobrecorrente na saída (Output Overcurrent)
+  Descrição: Corrente de saída muito alta por tempo excessivo.
+  Por que deu: Carga excessiva, rampa de aceleração muito curta, P0135/P0169/P0170 muito altos.
+  Como resolver: Reduzir carga, aumentar rampa, ajustar parâmetros de proteção.
+
+F0072 - Sobrecarga do motor (Motor Overload)
+  Descrição: Carga excessiva no eixo do motor.
+  Por que deu: P0156, P0157, P0158 muito baixos para o motor usado, sobrecarga mecânica.
+  Como resolver: Ajustar parâmetros de proteção do motor, verificar carga mecânica.
+
+Observação: Códigos podem aparecer como F0006/F006 (desequilíbrio de tensão/perda de fase entrada),
+A0050/A050 (sobretemperatura IGBT), A0128/A128 (timeout comunicação serial),
+A0163/A163 (cabo AI1 quebrado). Sempre consulte o manual do modelo específico.
+
+================================================================================
+4.2 SIEMENS - SINAMICS
+================================================================================
+
+MODELOS PRINCIPAIS:
+- SINAMICS V20: Linha compacta, custo-benefício, até 30 kW (40 hp). Bombas, ventiladores,
+  esteiras simples. Códigos de erro simplificados (F1, F2, F3, F4, A501, A502).
+- SINAMICS G120: Modular, uso geral, 0,12 kW a 90 kW. Control Unit CU240 + Power Module.
+- SINAMICS G120C: Compacto integrado, 0,55 kW a 55 kW.
+- SINAMICS G120P: Para bombas e ventiladores (HVAC).
+- SINAMICS G120X: Para aplicações de água/águas residuais.
+- SINAMICS S120: Alta performance, multi-eixo, controle servo e vetorial.
+- MICROMASTER 440: Linha legacy (substituída por G120), códigos F0001-F0051, A0501+.
+
+PARÂMETROS PRINCIPAIS:
+- p0003: Seleção de usuário (nível de acesso aos parâmetros)
+- p0010: Reset de parâmetros (0 = pronto, 1 = reset, etc.)
+- p1120: Tempo de rampa de aceleração (rampa de subida)
+- p1121: Tempo de rampa de desaceleração (rampa de descida)
+- p1300: Modo de controle (0=V/f, 20=Vetorial sensorless SLVC, etc.)
+- p0304: Tensão nominal do motor
+- p0305: Corrente nominal do motor
+- p0307: Potência nominal do motor
+- p0311: Frequência nominal do motor
+- p0312: RPM nominal do motor
+- p0335: Arrefecimento do motor
+- p1910: Seleção de teste do motor (autotuning)
+- r0000: Frequência de saída (leitura)
+- r0020: Frequência de referência (leitura)
+- r0027: Corrente de saída (leitura)
+- r0070: Tensão do barramento CC (leitura)
+- r0947: Código da falha (número)
+- r0949: Valor do erro da falha
+- r0948: Momento da ocorrência da falha
+- P0952: Número de mensagens de falha armazenadas
+
+CÓDIGOS DE FALHA SIEMENS G120/V20 (mais frequentes):
+
+F0001 - Overcurrent (Sobrecorrente)
+  Descrição: Corrente de saída excedeu o limite de proteção.
+  Por que deu: Curto-circuito na saída, falha à terra, dados do motor incorretos,
+             rampa de aceleração muito curta (p1120), carga mecânica travada,
+             partida em motor já girando sem flying restart.
+  Como resolver: Verificar isolação motor/cabo (megger), aumentar p1120,
+                 conferir dados de placa do motor, ativar flying restart,
+                 testar inversor sem motor conectado (se ainda dispara = IGBT danificado).
+
+F0002 - Overvoltage DC link (Sobretensão barramento CC)
+  Descrição: Tensão do barramento CC acima do limite.
+  Por que deu: Desaceleração muito curta (p1121), carga regenerativa (inércia alta),
+             tensão de rede alta, faltando resistor de frenagem.
+  Como resolver: Aumentar p1121, instalar chopper/resistor de frenagem,
+                 verificar tensão de rede, ativar supressão de sobretensão.
+
+F0003 - Undervoltage (Subtensão)
+  Descrição: Tensão do barramento CC abaixo do mínimo.
+  Por que deu: Queda de tensão na rede, fusível queimado, borne frouxo,
+             contator de entrada com problema, falta de fase.
+  Como resolver: Verificar rede elétrica, fusíveis, bornes de entrada,
+                 contator, tensão de alimentação.
+
+F0004 - Inverter overtemperature (Superaquecimento inversor)
+  Descrição: Dissipador/IGBT superaquecido.
+  Por que deu: Temperatura ambiente alta, ventilador bloqueado, filtro sujo,
+             sobrecarga, frequência de chaveamento alta.
+  Como resolver: Limpar filtros/ventilador, melhorar ventilação do painel,
+                 reduzir carga ou frequência de chaveamento.
+
+A0501 - Current limit reached (Limite de corrente atingido)
+  Descrição: O inversor atingiu o limite de corrente (alerta, não desliga necessariamente).
+  Por que deu: Rampa muito curta (p1120/p1121), sobrecarga.
+  Como resolver: Ajustar rampas, verificar carga.
+
+A0701 - Communication Fault (Falha de comunicação)
+  Descrição: Erro na comunicação serial/campo.
+  Por que deu: Cabo danificado, endereço incorreto, timeout, ruído eletromagnético.
+  Como resolver: Verificar cabeamento RS485/Profinet, endereçamento, terminações, blindagem.
+
+F00001 (N) Overcurrent - Reação OFF 2. Confirmar: não resetar repetidamente sem
+corrigir causa, pois pode danificar IGBTs.
+
+================================================================================
+4.3 SCHNEIDER ELECTRIC - ALTIVAR
+================================================================================
+
+MODELOS PRINCIPAIS:
+- ATV12: Compacto, monofásico/trifásico, até 4 kW. Aplicações simples.
+- ATV310: Compacto, uso geral, substituindo ATV312.
+- ATV320: Machine drive (máquinas), até 15 kW. Substitui ATV312/ATV32.
+- ATV340: Machine drive alta performance, substitui ATV312/ATV32.
+- ATV610/ATV630: Process drive HVAC, substitui ATV61.
+- ATV710/ATV930: Process drive alta performance, substitui ATV71.
+- ATV212: Linha HVAC (legado).
+- ATV600/ATV900: Linhas de processo e máquina maiores.
+
+CÓDIGOS DE FALHA ALTIVAR (mnemotécnicos - letras indicam a família):
+
+OCF - Overcurrent (Sobrecorrente)
+  Descrição: Corrente de saída acima do limite.
+  Por que deu: Rampa de aceleração curta, curto-circuito na saída, motor sobrecarregado,
+             IGBT danificado.
+  Como resolver: Aumentar rampa ACC, verificar motor/cabo (megger), reduzir carga.
+
+OLF - Motor Overload (Sobrecarga do motor)
+  Descrição: Proteção térmica do motor disparada.
+  Por que deu: Carga mecânica alta prolongada, corrente nominal do motor mal ajustada.
+  Como resolver: Reduzir carga, ajustar corrente nominal do motor (parâmetro In).
+
+OHF - Inverter Overheat (Superaquecimento do inversor)
+  Descrição: Dissipador do inversor superaquecido.
+  Por que deu: Temperatura ambiente alta, ventilação bloqueada, sobrecarga.
+  Como resolver: Limpar filtro/ventilador, verificar temperatura do painel.
+
+USF - Undervoltage (Subtensão)
+  Descrição: Tensão de entrada/barramento abaixo do mínimo.
+  Por que deu: Rede fraca, queda de tensão, contator caído, fusível.
+  Como resolver: Verificar rede, contator, fusíveis, bornes.
+
+OSF / OBF - Overvoltage / Braking Overvoltage (Sobretensão)
+  Descrição: Barramento CC muito alto, geralmente em frenagem.
+  Por que deu: Desaceleração rápida sem resistor de frenagem, carga regenerativa.
+  Como resolver: Aumentar desaceleração DEC, instalar resistor de frenagem.
+
+SCF - Short Circuit (Curto-circuito)
+  SCF1: Curto-circuito do motor (fase-fase).
+  SCF3: Curto-circuito para terra.
+  SCF4: Curto-circuito de IGBT interno.
+  SCF5: Curto-circuito motor/carga na sequência de carga.
+  Como resolver: Desenergizar, desconectar motor, megger motor/cabo, se persistir =
+                 inversor danificado.
+
+CrF - Charge / Precharge fault (Falha de pré-carga)
+  Descrição: Problema no relé/resistor de pré-carga do barramento CC.
+  Como resolver: Verificar circuito de pré-carga, relé, resistores.
+
+LFF1 / LFF3 - Loss of 4-20mA (Perda de sinal analógico)
+  Descrição: Entrada analógica 4-20mA perdeu o sinal (dígito = número da entrada).
+  Como resolver: Verificar transmissor, fiação 4-20mA, terminações.
+
+tnF - Auto-tuning fault (Falha de autotuning)
+  Descrição: Autotuning do motor não completou.
+  Por que deu: Motor não conectado, dados de placa incorretos, cabo errado.
+  Como resolver: Conectar motor, conferir dados de placa, refazer autotuning.
+
+PHF - Phase loss (Perda de fase na entrada)
+  Descrição: Falta de fase na alimentação do inversor.
+  Como resolver: Verificar fusíveis, contator, bornes de entrada, rede.
+
+GrdF - Ground fault (Falha à terra)
+  Descrição: Corrente de fuga para terra na saída.
+  Como resolver: Verificar isolamento motor e cabos.
+
+CFF - Configuration fault (Falha de configuração)
+  Descrição: Arquivo de parâmetros corrompido ou incompatível.
+  Como resolver: Resetar para padrão de fábrica e reconfigurar.
+
+SLF / SLF1 - Serial link fault (Falha de ligação serial)
+  Descrição: Erro na comunicação serial RS485/Modbus.
+  Como resolver: Verificar fiação, bitrate, paridade, terminação, ruído.
+
+Status do teclado (ex.: ATV320):
+- rdY: Inversor energizado e pronto (aguardando partida).
+- nSt: Não start / sem comando de partida.
+- CLI: Limite de corrente atingido.
+- FSt: Rampa rápida / fast stop.
+- nLP: Sem linha / linha perdida.
+- SOF: Sobretensão de saída (overspeed ou sobretensão entrada).
+
+================================================================================
+4.4 ABB - ACS SERIES
+================================================================================
+
+MODELOS PRINCIPAIS:
+- ACS150: Compacto, uso geral, até 7,5 kW.
+- ACS310: Compacto, bombas e ventiladores (HVAC).
+- ACS355: Uso geral, até 22 kW. Linha legacy popular.
+- ACS510: Bombas e ventiladores.
+- ACS550: Uso geral industrial, até 250 kW. Sistema F/A (falhas/alarmes separados).
+- ACS580: Uso geral, substitui ACS550. Códigos numéricos unificados (sem F/A separados).
+- ACS880: Alta performance industrial, multi-motor, controle vetorial, DTC (Direct Torque Control).
+- ACH580: Versão HVAC do ACS580.
+
+PARÂMETROS PRINCIPAIS (ABB ACS580/ACS880 - Control Program):
+- Grupo 99: Dados do motor (99.03 tensão, 99.04 corrente, 99.06 potência, 99.07 frequência, 99.09 RPM)
+- Grupo 23: Referências de velocidade/frequência
+- Grupo 30: Limites de falha
+- Grupo 20: Limites de operação
+- Grupo 10: Comandos de entrada (start/stop, sources)
+- Grupo 04: Registro de falhas (Fault logger) - 04.11 a 04.15 = valores no momento da falha
+- Grupo 14: I/O (entradas/saídas)
+- Grupo 95: Configuração de HW
+- Grupo 96: Configuração de sistema (96.06 = Parameter restore / reset fábrica)
+- Grupo 07: Fieldbus / comunicação
+
+NOTA: Nos ACS550, falhas (F-codes) e alarmes (A-codes) são separados. Nos ACS580/ACS880,
+eles são unificados (mesmo código numérico com prefixo A = aviso/warning).
+
+CÓDIGOS DE FALHA ABB (ACS880/ACS580 - exemplos numéricos):
+
+2310 - Overcurrent (Sobrecorrente)
+  Descrição: Corrente de saída passou do limite interno de disparo.
+  Por que deu: Carga alta, tempo de aceleração curto, dados do motor no grupo 99 não conferem com a placa,
+             capacitor de correção de FP na saída do motor, contator abrindo na saída do motor.
+  Como resolver: Verificar carga e tempos de aceleração, conferir grupo 99 com placa do motor,
+                 megger motor e cabo, remover capacitores da saída do motor.
+
+2330 - Earth leakage (Fuga à terra)
+  Descrição: Corrente de fuga para terra detectada.
+  Por que deu: Isolamento do motor/cabo degradado, cabo danificado, umidade.
+  Como resolver: Megger motor e cabo, secar/substituir componentes úmidos.
+
+2340 - Short circuit (Curto-circuito)
+  Descrição: Curto-circuito na saída do inversor.
+  Por que deu: Curto no cabo do motor ou nas bobinas do motor, IGBT danificado.
+  Como resolver: Desconectar motor, testar inversor sozinho, se curto persistir = hardware danificado.
+
+3130 - Input phase loss (Falta de fase na entrada)
+  Descrição: Uma das fases de alimentação está ausente.
+  Como resolver: Verificar fusíveis, contator, bornes de entrada, rede elétrica.
+
+3210 - DC overvoltage (Sobretensão barramento CC)
+  Descrição: Tensão do barramento CC acima do limite.
+  Por que deu: Desaceleração rápida, regeneração, sem resistor de frenagem dimensionado.
+  Como resolver: Aumentar tempo de desaceleração, instalar resistor de frenagem, verificar tensão de rede.
+
+3220 - DC undervoltage (Subtensão barramento CC)
+  Descrição: Tensão do barramento CC abaixo do mínimo.
+  Por que deu: Queda de tensão na rede, contato ruim, fusível.
+  Como resolver: Verificar rede e conexões de entrada.
+
+4210 - IGBT overtemperature (Superaquecimento IGBT)
+  Descrição: Superaquecimento do estágio de potência.
+  Por que deu: Ventilação inadequada, temperatura ambiente alta, sobrecarga.
+  Como resolver: Limpar dissipador/ventilador, verificar fluxo de ar.
+
+5091 - Safe torque off (STO ativo)
+  Descrição: Circuito de segurança STO aberto ou ativo.
+  Por que deu: Entradas STO abertas (não é falha do inversor - é segurança funcionando).
+  Como resolver: Fechar/ativar o circuito STO, verificar fiação de segurança (não curto-circuitar terminais STO).
+
+7380 - Encoder 1 failure (Falha interface encoder 1)
+  Descrição: Falha na interface do encoder 1.
+  Por que deu: Cabo do encoder desconectado/danificado, encoder com defeito, configuração incorreta.
+  Como resolver: Verificar fiação do encoder, configuração do grupo 92 (encoder), substituir encoder se necessário.
+
+NOTA: Para ACS355, sobrecorrente = F0001. Para ACS880 = 2310. Os códigos diferem entre séries!
+Sempre confirme no firmware manual do modelo exato.
+
+================================================================================
+4.5 DANFOSS - VLT / VACON
+================================================================================
+
+MODELOS PRINCIPAIS:
+- VLT FC 100 (FC 102): HVAC Drive, bombas e ventiladores HVAC.
+- VLT FC 200 (FC 202): AQUA Drive, aplicações de água.
+- VLT FC 300 (FC 301/FC 302): Automation Drive, uso geral industrial.
+- VLT FC 360: Automation Drive avançado.
+- VLT iC2 Micro: Micro drive compacto.
+- VACON: Linha Danfoos para aplicações exigentes (marítima, industrial).
+
+PARÂMETROS PRINCIPAIS (VLT FC 300/FC 301/FC 302):
+- 0-20: Linha do display / exibição
+- 0-21: Corrente máxima do inversor
+- 3-0x: Referências (frequência mínima/máxima)
+- 3-40: Rampa de aceleração 1
+- 3-41: Rampa de desaceleração 1
+- 4-10: Velocidade de partida do motor (RPM/Hz)
+- 4-16: Torque limit
+- 5-0x: Saídas digitais
+- 14-9x: Configurações de defeito (Fault settings)
+- 15-00: Horas de funcionamento
+- 15-01: Horas de funcionamento do motor
+- 15-03: Energizações
+- 15-04: Superaquecimentos (contador)
+- 15-05: Sobretensões (contador)
+- 15-3x: Registro de alarme (até 10 registros, 0 = mais recente)
+- 25-0x: Pacote de controle de campo
+
+TECLADO LCP 102 (Local Control Panel):
+- Quick Menu: configuração rápida.
+- Main Menu: todos os parâmetros.
+- Tecla "Info": explica a função do parâmetro selecionado.
+- Função de cópia de parâmetros (backup/restauração).
+
+CÓDIGOS DE ALARME DANFOSS VLT SÉRIE FC (mais frequentes):
+
+Alarm 4 - Mains phase loss (Falta de fase na alimentação)
+  Descrição: Uma fase de entrada está faltando.
+  Por que deu: Fusível queimado, contator com contato ruim, borne frouxo, rede instável.
+  Como resolver: Verificar fusíveis, contator, bornes de L1/L2/L3, tensão da rede.
+
+Alarm 7 - Overvoltage (Sobretensão no barramento CC)
+  Descrição: Tensão do barramento CC acima do limite.
+  Por que deu: Desaceleração rápida (regeneração), carga de inércia alta, tensão de rede alta.
+  Como resolver: Aumentar tempo de desaceleração, instalar resistor de frenagem/chopper, verificar rede.
+
+Alarm 8 - DC under voltage (Subtensão no barramento CC)
+  Descrição: Tensão do barramento CC abaixo do mínimo.
+  Por que deu: Queda de rede, contato ruim, fusível, pré-carga com problema.
+  Como resolver: Verificar rede elétrica, contator de entrada, fusíveis, bornes.
+
+Alarm 9 - Inverter overloaded (Sobrecarga do inversor)
+  Descrição: Inversor operou acima de 100% da corrente nominal por tempo prolongado.
+  Por que deu: Carga mecânica excessiva, inversor subdimensionado.
+  Como resolver: Reduzir carga, verificar dimensionamento do inversor, aguardar resfriamento (reset só abaixo de 90%).
+
+Alarm 10 - Motor ETR overtemperature (Sobretemperatura térmica eletrônica do motor)
+  Descrição: Modelo térmico do motor (ETR) atingiu o limite.
+  Por que deu: Sobrecarga do motor, corrente nominal mal ajustada.
+  Como resolver: Reduzir carga, ajustar corrente nominal do motor nos parâmetros.
+
+Alarm 11 - Motor thermistor overtemperature (Termistor do motor)
+  Descrição: Termistor/PTC do motor disparou.
+  Por que deu: Motor superaquecido, termistor danificado, fiação do termistor aberta.
+  Como resolver: Verificar temperatura do motor, fiação do termistor, substituir termistor se necessário.
+
+Alarm 12 - Torque limit (Limite de torque)
+  Descrição: Torque de saída atingiu o limite configurado.
+  Por que deu: Carga alta, limite de torque muito baixo.
+  Como resolver: Ajustar parâmetro de limite de torque, verificar carga mecânica.
+
+Alarm 13 - Over current (Sobrecorrente)
+  Descrição: Corrente de saída acima do limite de proteção.
+  Por que deu: Curto-circuito na saída, falha à terra, rampa de aceleração muito curta, motor travado.
+  Como resolver: Verificar motor/cabo (megger), aumentar rampa de aceleração, reduzir carga.
+
+Alarm 14 - Earth fault (Falha à terra)
+  Descrição: Corrente de fuga para terra.
+  Por que deu: Isolamento do motor/cabo degradado, umidade, cabo danificado.
+  Como resolver: Megger motor e cabo, secar ou substituir componentes danificados.
+
+Alarm 16 - Short circuit (Curto-circuito)
+  Descrição: Curto-circuito na saída.
+  Por que deu: Curto no motor ou cabo, IGBT danificado.
+  Como resolver: Desconectar motor, testar inversor sozinho, reparar hardware se persistir.
+
+Alarm 38 - Internal fault (Falha interna)
+  Descrição: Falha interna do hardware do inversor.
+  Como resolver: Geralmente requer assistência técnica / reparo de placa.
+
+Alarm 69 - Pwr. card temperature (Temperatura da placa de potência)
+  Descrição: Superaquecimento da placa de potência.
+  Por que deu: Ventilador com problema, filtros sujos, temperatura ambiente alta.
+  Como resolver: Limpar ventilador/filtros, verificar fluxo de ar.
+
+================================================================================
+4.6 MITSUBISHI ELECTRIC - FR SERIES (FREQROL)
+================================================================================
+
+MODELOS PRINCIPAIS:
+- FR-A800: Alta performance, controle vetorial, até centenas de kW. FR-LU08 painel.
+- FR-A700: Linha legado de alta performance (substituída por A800).
+- FR-F800: Para bombas e ventiladores (eficiência energética).
+- FR-F700: Linha legado bombas/ventiladores.
+- FR-E800: Compacto, uso geral, até 15 kW (IP67 disponível). Códigos simplificados.
+- FR-E700: Linha legado compacta (substituída por E800).
+- FR-D700: Compacto simples, legado.
+- FR-A500, FR-E500, FR-S500, FR-F500: Linhas muito antigas (legado).
+
+PARÂMETROS PRINCIPAIS (Mitsubishi FR - Pr.xx):
+- Pr.0: Torque boost
+- Pr.3: Base frequency (frequência base)
+- Pr.7: Acceleration time (tempo de aceleração)
+- Pr.8: Deceleration time (tempo de desaceleração)
+- Pr.9: Electronic thermal O/L relay (proteção térmica eletrônica do motor)
+- Pr.14: Load pattern selection (seleção de tipo de carga)
+- Pr.521: Output short circuit detection (detecção de curto-circuito de saída)
+- Pr.150, Pr.151, Pr.166, Pr.167: Níveis de detecção de corrente
+- Pr.375: Detecção de aceleração anormal de velocidade
+- Pr.ALLC: Inicialização (limpar todos os parâmetros / reset fábrica)
+
+Jumper P-P1: Em alguns modelos Mitsubishi, a ausência do jumper P-P1 causa subtensão (E.UVT).
+Verificar este jumper antes de tudo em caso de subtensão.
+
+CÓDIGOS DE FALHA MITSUBISHI FR (exemplos principais):
+
+E.OC1 - Overcurrent during acceleration (Sobrecorrência na aceleração)
+  Descrição: Corrente de saída atingiu ~235% da corrente nominal durante aceleração.
+  Por que deu: Tempo de aceleração muito curto (Pr.7), torque boost muito alto (Pr.0),
+             frequência base incorreta (Pr.3), carga mecânica alta, curto-circuito na saída,
+             motor já girando na partida.
+  Como resolver: Aumentar Pr.7 (aceleração), reduzir Pr.0 (torque boost), configurar Pr.3 (frequência base),
+                 verificar motor/cabo (megger), desconectar motor e retestar (se persistir = inversor danificado).
+
+E.OC2 - Overcurrent during constant speed (Sobrecorrência em velocidade constante)
+  Descrição: Sobrecorrência em rotação constante.
+  Por que deu: Mudança súbita de carga, bloqueio mecânico, dados do motor incorretos (Pr.9).
+  Como resolver: Verificar carga mecânica, revisar Pr.9 (térmico eletrônico).
+
+E.OC3 - Overcurrent during deceleration or stop (Sobrecorrência na desaceleração)
+  Descrição: Sobrecorrência ao desacelerar ou parar.
+  Por que deu: Tempo de desaceleração muito curto (Pr.8), alta inércia, conflito de frenagem.
+  Como resolver: Aumentar Pr.8, verificar sequência de parada/frenagem.
+
+E.OV1 - Regenerative overvoltage during acceleration (Sobretensão regenerativa na aceleração)
+  Descrição: Tensão CC interna muito alta durante aceleração (energia regenerativa ou surto).
+  Por que deu: Instabilidade de tensão de rede, carga regenerativa inesperada.
+  Como resolver: Verificar tensão de rede, perfil de aceleração.
+
+E.OV2 - Regenerative overvoltage at constant speed (Sobretensão em velocidade constante)
+  Descrição: Sobretensão regenerativa em rotação constante.
+  Por que deu: Carga regenerativa (ex.: descida de esteira, descompressão).
+  Como resolver: Verificar características da carga, instalar resistor de frenagem se necessário.
+
+E.OV3 - Regenerative overvoltage during deceleration (Sobretensão na desaceleração)
+  Descrição: Sobretensão regenerativa ao desacelerar.
+  Por que deu: Alta inércia, desaceleração muito rápida, potência de frenagem insuficiente.
+  Como resolver: Aumentar Pr.8 (desaceleração), dimensionar resistor de frenagem, verificar tensão de rede.
+
+E.UVT - Undervoltage (Subtensão)
+  Descrição: Tensão CC abaixo do mínimo.
+  Por que deu: Falta de fase (verificar jumper P-P1!), contato ruim, fusível, queda de rede.
+  Como resolver: VERIFICAR JUMPER P-P1 (causa mais comum e esquecida), verificar contator de entrada,
+                 fusíveis, bornes, tensão de rede.
+
+E.GF - Ground fault (Falha à terra)
+  Descrição: Corrente de fuga para terra na saída.
+  Como resolver: Verificar isolamento motor e cabos, megger.
+
+E.LF - Output phase loss (Falta de fase na saída)
+  Descrição: Uma das fases de saída está ausente.
+  Como resolver: Verificar cabos U/V/W do motor, bornes de saída, bobinas do motor.
+
+E.THM - Motor electronic thermal (Proteção térmica eletrônica do motor)
+  Descrição: Motor sobrecarregado conforme modelo térmico (Pr.9).
+  Como resolver: Reduzir carga, ajustar Pr.9.
+
+E.FIN - Fin overheating (Superaquecimento do dissipador)
+  Descrição: Dissipador de calor superaquecido.
+  Como resolver: Limpar ventilador/filtros, verificar temperatura ambiente.
+
+E.OLT - Stall prevention (Prevenção de estol)
+  Descrição: Função de prevenção de estol ativada.
+  Como resolver: Reduzir carga, ajustar parâmetros de estol.
+
+E.SCF - Output short circuit (Curto-circuito de saída)
+  Descrição: Curto-circuito detectado na saída (quando Pr.521=1).
+  Como resolver: Desconectar motor, verificar cabos, testar inversor sozinho.
+
+E.PE / E.PE2 / E.PE6 - Falha de memória/parâmetros (placa de controle ou principal)
+  Descrição: Dispositivo de armazenamento de parâmetros com defeito.
+  Como resolver: Fazer backup dos parâmetros se possível, reparar placa de controle.
+
+E.6 / E.7 - Erro de comunicação CPU (placa de controle x placa de acionamento)
+  Descrição: Falha de comunicação entre CPUs internas.
+  Como resolver: Reparo de placa de controle ou acionamento.
+
+E.OA - Motor speed acceleration exceeds detection level (Pr.375)
+  Descrição: Aceleração da velocidade do motor excedeu nível de detecção de anomalia.
+  Como resolver: Verificar carga mecânica, ajuste de aceleração.
+
+Dicas importantes Mitsubishi:
+- Não resetar repetidamente E.OC1 (pode queimar IGBTs definitivamente).
+- E.UVT: sempre checar o jumper P-P1 primeiro.
+- Alarmas leves (FN=ventilador, THM=motor superaquecendo, OL=estol, RB=frenagem regenerativa) são avisos - tratar antes de virar falha grave.
+
+================================================================================
+4.7 YASKAWA - DRIVES
+================================================================================
+
+MODELOS PRINCIPAIS:
+- V1000: Compacto, uso geral, até 18,5 kW (até 30 hp).
+- J1000: Micro drive, aplicações simples, até 3,7 kW.
+- A1000: Alta performance, controle vetorial, até 132 kW (descontinuado, substituído por GA700/GA800).
+- GA500: Micro drive moderno, até 15 kW.
+- GA700: Uso geral, controle vetorial, até 315 kW (sucessor do A1000).
+- GA800: Alta performance, aplicações exigentes, até 630 kW.
+- P1000: Para bombas e ventiladores (HVAC).
+- U1000: Matriz industriais (regenerativo).
+
+PARÂMETROS PRINCIPAIS (Yaskawa - grupos):
+- Grupo b1: Sequência de operação (referência de frequência, fonte de partida)
+- Grupo C1: Accel/Decel times (C101 = aceleração 1, C102 = desaceleração 1)
+- Grupo E1: V/f pattern (tensão/frequência)
+- Grupo L2: Power loss ride-through / undervoltage (L2-05 = nível detecção subtensão, L2-02 = tempo)
+- Grupo L3: Stall prevention (L3-04 = sobretensão na desaceleração)
+- Grupo n: Motor parameters (dados do motor)
+- Grupo U2: Histórico de falhas (Fault history)
+- Grupo U3: Histórico de alarmes
+
+CÓDIGOS DE FALHA YASKAWA (mais comuns):
+
+oC - Overcurrent (Sobrecorrente)
+  Descrição: Corrente de saída excedeu o limite de hardware.
+  Por que deu: Curto-circuito na saída, danos nas bobinas do motor, carga mecânica excessiva,
+             aceleração muito curta (C101).
+  Como resolver: Verificar isolamento motor/cabo (megger), aumentar C101, reduzir carga.
+
+ov - DC Bus Overvoltage (Sobretensão do barramento CC)
+  Descrição: Tensão do barramento CC acima do limite (~820V para modelos 460V, ~410V para 230V).
+  Por que deu: Energia regenerativa na desaceleração (carga de inércia alta), desaceleração muito rápida (C102),
+             falha no transistor de frenagem.
+  Como resolver: Aumentar C102 (desaceleração), ativar prevenção de sobretensão (L3-04),
+                 instalar resistor de frenagem.
+
+Uv1 - DC Bus Undervoltage (Subtensão do barramento CC)
+  Descrição: Tensão do barramento CC abaixo do mínimo (~190V para 230V, ~380V para 400V).
+  Por que deu: Queda de tensão na rede, contato ruim no borne de entrada, fusível queimado,
+             contato de alimentação com problema, falta de fase.
+  Como resolver: Medir tensão de entrada, verificar contator e fusíveis, apertar bornes,
+                 logar tensão da rede para detectar quedas intermitentes.
+
+OL1 - Motor Overload (Sobrecarga do motor)
+  Descrição: Proteção térmica do motor disparada.
+  Por que deu: Sobrecarga mecânica, parâmetro de corrente do motor incorreto (grupo n).
+  Como resolver: Reduzir carga, conferir corrente nominal do motor nos parâmetros.
+
+GF - Ground Fault (Falha à terra)
+  Descrição: Falha à terra no circuito de saída.
+  Como resolver: Verificar isolamento motor e cabo de saída.
+
+SC - Short Circuit (Curto-circuito) / Falha no estágio de potência
+  Descrição: Curto-circuito ou problema nos transistores de potência.
+  Como resolver: Desconectar motor, testar inversor sozinho, reparo de potência se persistir.
+
+UF - DC Bus Undervoltage / Soft charge fault (Falha de pré-carga/subtensão)
+  Descrição: Falha no circuito de pré-carga ou subtensão CC.
+  Como resolver: Verificar circuito de pré-carga, resistores de carga, contator de entrada.
+
+Nota: Parâmetros C101 (aceleração) e C102 (desaceleração) são críticos para evitar oC e ov.
+L3-04 controla a prevenção de sobretensão na desaceleração.
+
+================================================================================
+4.8 ALLEN-BRADLEY (ROCKWELL) - POWERFLEX
+================================================================================
+
+MODELOS PRINCIPAIS:
+- PowerFlex 4: Compacto, uso simples, monofásico/trifásico, até 11 kW.
+- PowerFlex 4M: Para aplicações de motor simples (substitui PF4 em algumas linhas).
+- PowerFlex 525: Compacto modular, até 22 kW (30 hp). Ethernet embutido, segurança.
+- PowerFlex 527: Versão integrada ao CLP (Logix).
+- PowerFlex 753: Alta performance, controle vetorial, até centenas de kW.
+- PowerFlex 755: Topo de linha, controle avançado, segurança integrada, EtherNet/IP.
+- PowerFlex 700: Linha legado (substituída por 750/755).
+- PowerFlex 70: Linha legado antiga.
+
+PARÂMETROS PRINCIPAIS (PowerFlex 525):
+- b001: Output Frequency (frequência de saída - leitura)
+- b002: Commanded Frequency (frequência comandada - leitura)
+- b005: DC Bus Voltage (tensão do barramento CC - leitura)
+- b007: Fault 1 Code (código da última falha - leitura)
+- P031: Reset defaults (reset para padrão de fábrica)
+- A530: Boost Select (seleção de torque boost)
+- A576: Configuração relacionada a perda de fase de saída (F021)
+- P166: Power Loss Level (nível de detecção de perda de energia)
+
+Tipos de falha no PowerFlex 520:
+- Type 1: Pode auto-resetar e reiniciar (ex.: F004, F005, F021).
+- Type 2: Não auto-reseta, exige intervenção manual (ex.: F003, F012).
+
+CÓDIGOS DE FALHA POWERFLEX 525 (mais comuns):
+
+F000 - No Fault (Sem falha)
+
+F002 - Auxiliary Input (Entrada auxiliar)
+  Descrição: Entrada de trip externo (auxiliar) ativada.
+  Por que deu: Circuito de segurança externo, relé/contator com falha, fio de entrada digital solto.
+  Como resolver: Verificar fiação da entrada digital externa, relé de segurança, programação de comunicações.
+
+F003 - Power Loss (Perda de energia) - Type 2
+  Descrição: Perda de alimentação CA detectada no barramento CC.
+  Por que deu: Tensão da rede caiu abaixo do limiar (Parameter 166), fase perdida, contator caiu.
+  Como resolver: Verificar fases de entrada, fusíveis, terminais upstream, contator.
+
+F004 - UnderVoltage (Subtensão) - Type 1
+  Descrição: Barramento CC abaixo do mínimo para a classe de tensão.
+  Por que deu: Queda de tensão na rede.
+  Como resolver: Verificar tensão do barramento em b005 no momento da falha, rede elétrica.
+
+F005 - OverVoltage (Sobretensão) - Type 1
+  Descrição: Barramento CC acima do máximo.
+  Por que deu: Desaceleração rápida, regeneração, isolamento do motor com problema.
+  Como resolver: Verificar tempo de desaceleração, regeneração, isolação do motor.
+
+F006 - Motor Stalled (Motor estolado)
+  Descrição: Motor não consegue atingir a referência de velocidade.
+  Como resolver: Verificar carga mecânica, bloqueio, parâmetros de controle.
+
+F007 - Motor Overload (Sobrecarga do motor)
+  Descrição: Proteção térmica do motor disparada.
+  Como resolver: Reduzir carga, ajustar corrente de proteção.
+
+F008 - Heatsink OvrTmp (Superaquecimento dissipador)
+  Descrição: Dissipador superaquecido.
+  Como resolver: Limpar ventilador/filtros, verificar temperatura ambiente.
+
+F009 - CC OvrTmp (Superaquecimento CC)
+  Descrição: Superaquecimento do circuito de barramento CC.
+  Como resolver: Verificar ventilação e temperatura.
+
+F012 - HW OverCurrent (Sobrecorrente de hardware) - Type 2
+  Descrição: Corrente de saída excedeu o limite de hardware fixo.
+  Por que deu: Curto-circuito nos cabos do motor (fase-fase ou fase-terra), isolamento do motor quebrado,
+             travamento mecânico súbito, A530 (boost) configurado muito alto, tensão de frenagem DC muito alta,
+             módulo IGBT danificado.
+  Como resolver: NÃO resetar repetidamente. Fazer teste de isolação (megger) antes de reiniciar.
+                 Verificar cabos, programação A530, frenagem DC. Se isolação boa e cabos limpos = IGBT/driver danificado.
+
+F013 - Ground Fault (Falha à terra)
+  Descrição: Corrente retornando pelo caminho da terra ao invés das fases do motor.
+  Como resolver: Verificar isolação do motor e fiação, corrigir condições aterradas.
+
+F015 - Load Loss (Perda de carga)
+  Descrição: Perda de carga detectada (cabo desconectado ou motor sem carga).
+  Como resolver: Verificar conexão do motor, carga mecânica.
+
+Observação: Códigos F002, F003, F005, F012, F013 são os mesmos em PowerFlex 70 e 4 (compatibilidade histórica).
+
+================================================================================
+4.9 DELTA ELECTRONICS - VFD
+================================================================================
+
+MODELOS PRINCIPAIS:
+- VFD-M: Compacto, uso geral, legado popular.
+- VFD-E: Compacto avançado, até 15 kW.
+- VFD-EL: Linha econômica.
+- VFD-MS300: Compacto padrão moderno, uso geral, controle vetorial sensorless.
+- VFD-C2000: Alta performance, controle vetorial, até centenas de kW.
+- VFD-C2000-HS: Alta performance alta velocidade.
+
+PARÂMETROS PRINCIPAIS (Delta MS300 - Pr.0x-xx):
+- 01-12: Acceleration time 1 (MS300) / tempo de aceleração
+- 01-13: Deceleration time 1 (MS300) / tempo de desaceleração
+- 05-01: Rated motor current (MS300) / corrente nominal do motor
+- 06-00: Low voltage level (Lv level) / nível de subtensão
+- 06-01: Overvoltage stall prevention (habilitar supressão de sobretensão)
+- 07-02: Torque boost / aumento de torque (VFD-EL: Pr.07.02)
+- 07-11: Restart after Fault Action (reinício após falha)
+- 07-00: Rated motor current (VFD-EL: Pr.07.00)
+
+PARÂMETROS PRINCIPAIS (Delta VFD-E/VFD-M - Pr.xx.xx):
+- 01.12: Aceleração (VFD-EL)
+- 01.13: Desaceleração (VFD-EL)
+- 07.00: Corrente nominal do motor (VFD-EL)
+
+CÓDIGOS DE ERRO DELTA (mais comuns):
+
+oc / OC - Output Overcurrent (Sobrecorrente na saída)
+  Descrição: Corrente de saída excedeu o limite.
+  Por que deu: Aceleração muito curta, torque boost muito alto, curto-circuito na saída, motor travado.
+  Como resolver: Aumentar tempo de aceleração (01-12 MS300 / 01.12 VFD-EL), reduzir torque boost (07-02 / 07.02),
+                 verificar motor e cabos (megger), reduzir carga mecânica.
+
+ov / OV - DC Bus Overvoltage (Sobretensão barramento CC)
+  Descrição: Tensão do barramento CC acima do limite.
+  Por que deu: Desaceleração muito rápida (regeneração), alta inércia, sem resistor de frenagem.
+  Como resolver: Aumentar tempo de desaceleração (01-13 MS300 / 01.13 VFD-EL), habilitar prevenção de sobretensão
+                 (06-01 = 1 no MS300), instalar resistor de frenagem se necessário.
+
+oL / OL - Overload (Sobrecarga)
+  Descrição: Sobrecarga do inversor ou motor.
+  Por que deu: Carga mecânica alta, corrente nominal do motor mal ajustada.
+  Como resolver: Verificar parte mecânica (eixo girando livremente), inserir corrente nominal exata do motor
+                 (05-01 MS300 / 07.00 VFD-EL).
+
+oH1 / oH2 - Overheating (Superaquecimento)
+  Descrição: Superaquecimento do inversor.
+  Como resolver: Limpar dissipador/ventilador, verificar temperatura ambiente.
+
+Lu / Lv - Low voltage (Subtensão)
+  Descrição: Tensão baixa no barramento CC ou entrada.
+  Como resolver: Verificar tensão de entrada, contator, fusíveis, bornes.
+
+GFF - Ground Fault (Falha à terra)
+  Descrição: Corrente de fuga para terra.
+  Como resolver: Megger motor e cabo, verificar isolamento.
+
+OPHL - Output Phase Loss (Falta de fase na saída)
+  Descrição: Uma fase de saída ausente.
+  Como resolver: Verificar cabos do motor, bornes de saída, bobinas do motor.
+
+bb / b.b. - Base Block (Bloqueio de base)
+  Descrição: Saída do inversor bloqueada (sinal externo de base block).
+  Como resolver: Verificar sinal de entrada de base block.
+
+EF - External Fault (Falha externa)
+  Descrição: Falha externa acionada por entrada digital.
+  Como resolver: Verificar circuito externo que aciona a falha.
+
+cF3.x - Erros de hardware (Delta C2000/MS300 séries novas)
+  cF3.0 a cF3.4: Erros de circuito de hardware (U, V, W phases, DC bus, etc.)
+  Como resolver: Geralmente requer assistência técnica autorizada Delta.
+
+HPF1-HPF4 - Erros de circuito de proteção (VFD-EL)
+  Como resolver: Assistência técnica autorizada.
+
+Nota Delta: Códigos curtos (oc, ov, oL, oL1, oL2, oH, Lv, cF, cE, bb, EF) são mais comuns em séries antigas
+(VFD-B, VFD-EL, VFD-M-D). Códigos com pontos (cF3.0, HPF1, cE10) são mais comuns em séries novas (C2000, MS300).
+
+================================================================================
+4.10 OMRON - 3G3 SERIES
+================================================================================
+
+MODELOS PRINCIPAIS:
+- 3G3MX2: Inverter compacto multifuncional, alta torque de partida, lógica de programação embarcada.
+- 3G3MX2-V1/V2: Versões atualizadas do MX2.
+- 3G3RX: Drive de uso geral, controle vetorial.
+- 3G3RX2: Versão atualizada do RX.
+- 3G3JV: Linha legado compacta.
+- 3G3MV: Linha legado uso geral.
+
+PARÂMETROS PRINCIPAIS (Omron 3G3MX2):
+- F001: Output Frequency Setting (via teclado digital operator, quando A001=02)
+- F002: Acceleration Time
+- F003: Deceleration Time
+- A001: Frequency Reference Source (01=Modbus, 02=teclado/terminal, etc.)
+- A002: Run Command Source (01=Modbus ou 02=borne/terminal)
+- A003: Base Frequency (30.0 - 400.0 Hz, padrão 60.0 Hz)
+- A044: V/F control method (00=Constant, 01=Variable, 05/06=Free V/F)
+- B037: Parameter display (00 = full access to all parameters)
+- B083: Carrier Frequency (ajuste para eliminar ruído audível do motor)
+- C072: Modbus station address (1-247, requer ciclo de energia após mudança)
+
+TECLADO DIGITAL OPERATOR (Omron MX2):
+- Teclas: [SET], [▲], [▼], [>>] (shift/digito), [RUN], [STOP/RESET]
+- Para editar dígito por dígito: pressione [▲]+[▼] simultaneamente.
+- [SET] entra no modo exibição de dados e grava valores.
+- Navegue por grupos de função com as teclas de seta.
+
+CÓDIGOS DE FALHA OMRON 3G3MX2 (mais comuns):
+
+E01 - Overcurrent protection (Durante desaceleração?)
+  Descrição: Sobrecorrente detectada.
+  Por que deu: Mudança súbita de carga, aceleração/desaceleração muito rápida, curto-circuito/terra na saída.
+  Como resolver: Aumentar tempo de aceleração/desaceleração, verificar curto/terra, reduzir torque boost.
+
+E02 - Overcurrent protection (Deceleration)
+  Descrição: Corrente de saída excedeu ~200% da nominal durante desaceleração.
+  Por que deu: Flutuação rápida de carga, curto-circuito, falha à terra.
+  Como resolver: Verificar carga, cabos de saída, isolamento.
+
+E03 - Overcurrent protection (Acceleration)
+  Descrição: Corrente de saída excedeu ~200% da nominal durante aceleração.
+  Por que deu: Aceleração muito curta, carga pesada na partida.
+  Como resolver: Aumentar tempo de aceleração (F002), reduzir carga ou torque boost.
+
+E04 - Overcurrent protection
+  Descrição: Sobrecorrente (varia conforme modelo/firmware).
+  Como resolver: Mesmas ações de E01-E03.
+
+E05 - Overload protection (Sobrecarga do motor)
+  Descrição: Motor sobrecarregado.
+  Por que deu: Carga alta prolongada, nível de proteção térmica mal ajustado.
+  Como resolver: Reduzir carga, ajustar nível de proteção térmica.
+
+E07 - Overvoltage protection (Sobretensão)
+  Descrição: Tensão CC excessiva por energia regenerativa.
+  Por que deu: Desaceleração rápida, carga regenerativa (inércia alta).
+  Como resolver: Aumentar tempo de desaceleração (F003), ativar supressão de sobretensão, adicionar unidade de frenagem regenerativa.
+
+E08 - EEPROM Error (Erro de memória)
+  Descrição: Erro na memória EEPROM causado por ruído ou temperatura.
+  Como resolver: Suprimir ruído eletromagnético, inicializar parâmetros (reset fábrica).
+
+E69 - Option timeout (Timeout da opção/unidade montada)
+  Descrição: Timeout na comunicação entre inversor e unidade de opção (EtherCAT, CompoNet, etc.)
+  Como resolver: Verificar unidade de opção, fiação, configuração de rede.
+
+E80 - Encoder disconnection (Desconexão do encoder)
+  Descrição: Fiação do encoder desconectada ou velocidade detectada abaixo do limite.
+  Como resolver: Verificar fiação do encoder, conexões.
+
+E81 - Overspeed (Velocidade excessiva)
+  Descrição: Velocidade do motor excedeu Frequência Máxima × Nível de Detecção de Overspeed.
+  Como resolver: Verificar carga mecânica (arrasto), parâmetros de frequência máxima.
+
+Nota Omron: Após uma falha, o código E.xx é exibido. Pressione [▲] para ver informações detalhadas.
+O software CX-Drive permite configuração avançada e backup de parâmetros.
+
+================================================================================
+4.11 LENZE
+================================================================================
+
+MODELOS PRINCIPAIS:
+- i500: Drive modular compacto, uso geral, até 45 kW.
+- i700: Drive de alta performance, servo e vetorial.
+- 8200: Linha legado de uso geral.
+
+CARACTERÍSTICAS:
+- Controle vetorial sensorless e com encoder.
+- Função de segurança integrada (STO).
+- Programação via teclado integrado ou software PC (EASY Starter / Engineer).
+
+Nota: Códigos de erro específicos variam conforme firmware. Estrutura típica: falhas de sobrecorrente,
+sobretensão, subtensão, superaquecimento, falha de comunicação, erro de encoder. Sempre consulte o
+manual de operação do modelo exato (i500/i700/8200).
+
+================================================================================
+4.12 SEW EURODRIVE
+================================================================================
+
+MODELOS PRINCIPAIS:
+- MOVITRAC: Inversor de frequência compacto, uso geral.
+- MOVIDRIVE: Inversor de alta performance, controle vetorial, servo.
+- MOVIFIT: Drive descentralizado (integrado ao motor/caixa de redução).
+
+CARACTERÍSTICAS:
+- Integração com redutores e motores SEW.
+- Controle de posição e velocidade preciso.
+- Comunicação por Profibus, Profinet, DeviceNet, EtherCAT.
+
+Nota: Códigos de erro específicos da SEW (ex.: falhas de sobrecorrente, sobretensão, encoder,
+comunicação de campobus) estão no manual de operação do MOVITRAC/MOVIDRIVE correspondente.
+
+================================================================================
+4.13 FUJI ELECTRIC - FRENIC
+================================================================================
+
+MODELOS PRINCIPAIS:
+- FRENIC-Ace: Uso geral avançado, controle vetorial.
+- FRENIC-Mini: Compacto, aplicações simples.
+- FRENIC-Multi: Multifuncional, uso geral.
+- FRENIC-Eco: Para bombas e ventiladores (eficiência energética).
+- FRENIC-MEGA: Alta performance industrial.
+
+CARACTERÍSTICAS:
+- Controle V/f e vetorial.
+- Funções de economia de energia para bombas/ventiladores.
+- Redes de comunicação opcionais.
+
+Nota: Códigos de erro FRENIC seguem padrão similar (sobrecorrente, sobretensão, subtensão,
+superaquecimento, falha de terra). Consulte o manual de instruções do modelo FRENIC específico.
+
+================================================================================
+4.14 OUTRAS MARCAS (HITACHI, TOSHIBA, LG, NIDEC/CONTROL TECHNIQUES, BONFIGLIOLI, PARKER, BENSHAW)
+================================================================================
+
+Essas marcas possuem linhas de inversores com estruturas de parâmetros e códigos de erro
+específicos. O método de consulta é sempre o mesmo:
+
+1. Identificar o modelo exato na etiqueta do equipamento.
+2. Localizar o manual de programação (Programming Guide / User Manual).
+3. Localizar a seção "Troubleshooting / Fault Codes / Alarm Codes".
+4. Aplicar a metodologia dos 3 tópicos: Descrição → Por que deu → Como resolver.
+
+Exemplos de famílias:
+- Hitachi: WJ200, SJ100, SJ200, SJ300, SJ700 (códigos E.xx similares a outros fabricantes japoneses).
+- Toshiba: VF-S9, VF-AS3.
+- LG: iS7, iG5A.
+- Nidec / Control Techniques: Unidrive, Commander (parâmetros em menus, códigos de alarme específicos).
+- Bonfiglioli: ACT, ACT3.
+- Parker: Linha de drives de servo e inversores.
+- Benshaw: Linha de drives de média/alta tensão.
+
+================================================================================
+5. TABELA COMPARATIVA DE CÓDIGOS DE ERRO COMUNS (PADRÃO DA INDÚSTRIA)
+================================================================================
+
+Esta tabela ajuda a fazer correspondência entre marcas para os erros mais comuns.
+Sempre confirme o código exato no manual do seu modelo.
+
+5.1 SOBRECORRENTE (OVERCURRENT)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F001/F002/F003| Sobrecorrente acel/desacel/regime | Aumentar rampa P100/P101, verificar motor/cabo
+Siemens   | F0001         | Overcurrent        | Aumentar p1120, megger motor, verificar carga
+Schneider | OCF           | Sobrecorrente      | Aumentar rampa ACC, verificar curto/terra
+ABB       | 2310 (ACS880) | Overcurrent        | Conferir grupo 99, aumentar rampa, megger
+          | F0001 (ACS355)|                    |
+Danfoss   | Alarm 13      | Over current       | Aumentar rampa aceleração, verificar carga
+Mitsubishi| E.OC1/E.OC2/E.OC3| Sobrecorrente acel/const/desacel | Aumentar Pr.7/Pr.8, verificar Pr.0 torque boost
+Yaskawa   | oC            | Overcurrent        | Aumentar C101/C102, megger motor
+A-B       | F012          | HW OverCurrent     | Megger obrigatório, verificar A530 boost
+Delta     | oc / OC       | Output overcurrent | Aumentar 01-12 aceleração, reduzir torque boost
+Omron     | E01-E04       | Overcurrent        | Aumentar aceleração/desaceleração, verificar curto
+
+5.2 SOBRETENSÃO NO BARRAMENTO CC (DC BUS OVERVOLTAGE)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F004          | Sobretensão CC     | Aumentar desaceleração P101, resistor de frenagem
+Siemens   | F0002         | Overvoltage DC link| Aumentar p1121, instalar resistor de frenagem
+Schneider | OSF/OBF       | Sobretensão        | Aumentar desaceleração DEC, resistor de frenagem
+ABB       | 3210          | DC overvoltage     | Aumentar desaceleração, resistor de frenagem
+Danfoss   | Alarm 7       | Overvoltage        | Aumentar desaceleração, resistor de frenagem/chopper
+Mitsubishi| E.OV1/E.OV2/E.OV3| Sobretensão regenerativa | Aumentar Pr.8 desaceleração, resistor de frenagem
+Yaskawa   | ov            | DC bus overvoltage | Aumentar C102, ativar L3-04, resistor de frenagem
+A-B       | F005          | OverVoltage        | Verificar desaceleração, regeneração, isolação
+Delta     | ov / OV       | DC bus overvoltage | Aumentar 01-13 desaceleração, habilitar 06-01
+Omron     | E07           | Overvoltage        | Aumentar desaceleração, unidade de frenagem regenerativa
+
+5.3 SUBTENSÃO NO BARRAMENTO CC (DC BUS UNDERVOLTAGE)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F005          | Subtensão CC       | Verificar rede, contator, fusíveis, pré-carga
+Siemens   | F0003         | Undervoltage       | Verificar rede, fusíveis, contator, bornes
+Schneider | USF           | Subtensão          | Verificar rede, contator, fusíveis
+ABB       | 3220          | DC undervoltage    | Verificar rede e conexões de entrada
+Danfoss   | Alarm 8       | DC under voltage   | Verificar rede, contator de entrada, fusíveis
+Mitsubishi| E.UVT         | Undervoltage       | VERIFICAR JUMPER P-P1 (causa mais comum), rede, contator
+Yaskawa   | Uv1           | DC bus undervoltage| Medir tensão entrada, verificar contator/fusíveis
+A-B       | F004          | UnderVoltage       | Verificar b005 tensão CC, rede elétrica
+Delta     | Lu / Lv       | Low voltage        | Verificar tensão de entrada, contator, fusíveis
+Omron     | (varia)       | Undervoltage       | Verificar rede e conexões
+
+5.4 SOBRETEMPERATURA (OVERHEATING)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | A0050/A050    | IGBT High Temp     | Limpar ventilador/filtro, verificar temperatura ambiente
+Siemens   | F0004         | Inverter overtemperature| Limpar filtros, melhorar ventilação
+Schneider | OHF           | Inverter overheat  | Limpar filtro/ventilador, verificar painel
+ABB       | 4210          | IGBT overtemperature| Limpar dissipador, verificar fluxo de ar
+Danfoss   | Alarm 69      | Pwr. card temp     | Limpar ventilador/filtros, verificar fluxo de ar
+Mitsubishi| E.FIN         | Fin overheating    | Limpar ventilador, verificar ambiente
+Yaskawa   | oH (varia)    | Overheat           | Limpar dissipador, verificar ventilação
+A-B       | F008/F009     | Heatsink/CC OvrTmp | Limpar ventilador/filtros
+Delta     | oH1/oH2       | Overheating        | Limpar dissipador/ventilador
+Omron     | (varia)       | Overheat           | Limpar ventilador, verificar temperatura
+
+5.5 FALHA À TERRA (GROUND FAULT)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F0074         | Ground Fault       | Verificar cabos de saída, isolamento motor
+Siemens   | (varia)       | Ground fault       | Verificar isolação motor/cabo
+Schneider | SCF3 / GrdF   | Curto terra / Falha terra| Desenergizar, desconectar motor, megger
+ABB       | 2330          | Earth leakage      | Megger motor e cabo, secar/substituir úmidos
+Danfoss   | Alarm 14      | Earth fault        | Megger motor e cabo
+Mitsubishi| E.GF          | Ground fault       | Verificar isolamento motor e cabos
+Yaskawa   | GF            | Ground fault       | Verificar isolamento motor e cabo saída
+A-B       | F013          | Ground Fault       | Verificar isolação motor e fiação
+Delta     | GFF           | Ground fault       | Megger motor e cabo
+Omron     | (varia)       | Ground fault       | Verificar isolamento
+
+5.6 CURTO-CIRCUITO (SHORT CIRCUIT)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F0071         | Output Overcurrent | Reduzir carga, aumentar rampa, verificar proteção
+Siemens   | (varia)       | Short circuit      | Desconectar motor, testar inversor sozinho
+Schneider | SCF1/SCF4     | Short circuit motor/IGBT| Desenergizar, desconectar motor, megger
+ABB       | 2340          | Short circuit      | Desconectar motor, testar inversor sozinho
+Danfoss   | Alarm 16      | Short circuit      | Desconectar motor, testar inversor sozinho
+Mitsubishi| E.SCF         | Output short circuit| Desconectar motor, verificar cabos
+Yaskawa   | SC            | Short circuit      | Desconectar motor, testar inversor sozinho
+A-B       | F012 (HW OC)  | Hardware overcurrent| Megger obrigatório antes de reiniciar
+Delta     | (varia)       | Short circuit      | Verificar cabos e motor
+Omron     | (varia)       | Short circuit      | Verificar cabos e motor
+
+5.7 PERDA DE FASE (PHASE LOSS)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F0006/F006    | Input Voltage Imbalance/Phase Loss | Verificar rede, fusíveis, contator, bornes
+Siemens   | (varia)       | Phase loss         | Verificar fases de entrada
+Schneider | PHF           | Phase loss         | Verificar fusíveis, contator, bornes de entrada
+ABB       | 3130          | Input phase loss   | Verificar fusíveis, contator, bornes, rede
+Danfoss   | Alarm 4       | Mains phase loss   | Verificar fusíveis, contator, bornes L1/L2/L3
+Mitsubishi| E.LF          | Output phase loss  | Verificar cabos U/V/W do motor
+Yaskawa   | (varia)       | Phase loss         | Verificar entrada/saída de fases
+A-B       | F021          | Output Ph Loss     | Verificar cabos do motor, A557/A576
+Delta     | OPHL          | Output phase loss  | Verificar cabos do motor, bornes de saída
+Omron     | (varia)       | Phase loss         | Verificar fases entrada/saída
+
+5.8 SOBRECARGA DO MOTOR (MOTOR OVERLOAD)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | F0072         | Motor Overload     | Ajustar P0156/P0157/P0158, verificar carga
+Siemens   | A0501         | Current limit      | Ajustar rampas, verificar carga
+Schneider | OLF           | Motor overload     | Reduzir carga, ajustar corrente nominal motor
+ABB       | (varia)       | Motor overload     | Verificar carga, dados motor grupo 99
+Danfoss   | Alarm 9/10    | Inverter/Motor overload| Reduzir carga, ajustar corrente nominal
+Mitsubishi| E.THM         | Motor electronic thermal| Reduzir carga, ajustar Pr.9
+Yaskawa   | OL1           | Motor overload     | Reduzir carga, conferir corrente nominal grupo n
+A-B       | F007          | Motor overload     | Reduzir carga, ajustar corrente proteção
+Delta     | oL / OL       | Overload           | Verificar mecânica, inserir corrente nominal motor 05-01/07.00
+Omron     | E05           | Overload           | Reduzir carga, ajustar proteção térmica
+
+5.9 ERRO DE COMUNICAÇÃO (COMMUNICATION FAULT)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+WEG       | A0128/A128    | Serial Comm Timeout| Verificar fiação, aterramento, P0314 timeout
+Siemens   | A0701         | Communication Fault| Verificar cabo RS485/Profinet, endereçamento
+Schneider | COF/SLF/SLF1  | Serial link/Comm fault| Verificar cabo, bitrate, paridade, terminação
+ABB       | (varia)       | Comm fault         | Verificar fieldbus, grupo 95/07
+Danfoss   | (varia)       | Comm fault         | Verificar campo de comunicação, painel LCP
+Mitsubishi| E.6/E.7       | CPU comm error     | Reparo de placa de controle/acionamento
+Yaskawa   | (varia)       | Comm fault         | Verificar rede de comunicação
+A-B       | (varia)       | Comm fault         | Verificar EtherNet/IP, cabo, endereçamento
+Delta     | CE-- / cE     | Comm error         | Verificar rede de comunicação
+Omron     | E69           | Option timeout     | Verificar unidade de opção, fiação, rede
+
+5.10 ERRO DE AUTOTUNING (AUTO-TUNING FAULT)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+Siemens   | (varia)       | Motor data error   | Conferir dados de placa, refazer autotuning
+Schneider | tnF           | Auto-tuning fault  | Conectar motor, conferir dados placa, refazer
+ABB       | (varia)       | Motor ID fault     | Conferir grupo 99, refazer identificação
+Danfoss   | (varia)       | Auto-tuning        | Conectar motor, refazer
+Mitsubishi| (varia)       | Motor tuning       | Conectar motor, refazer
+Yaskawa   | (varia)       | Auto-tuning        | Conferir parâmetros motor, refazer
+A-B       | (varia)       | Motor tuning       | Conferir dados motor, refazer
+Delta     | (varia)       | Auto-tuning        | Conferir dados motor, refazer
+Omron     | (varia)       | Auto-tuning        | Conferir dados motor, refazer
+WEG       | (varia)       | Auto-tuning        | Conferir dados motor, refazer
+
+5.11 ERRO DE PARÂMETROS / EEPROM (PARAMETER / MEMORY FAULT)
+------------------------------------------------------------
+Marca     | Código típico | Descrição          | Ação principal
+----------|---------------|--------------------|-------------------------------------------------
+Siemens   | F0051         | Parameter EEPROM   | Reset fábrica, regravar parâmetros
+Schneider | CFF           | Configuration fault| Reset padrão fábrica, reconfigurar
+ABB       | E.PE/E.PE2    | Parameter memory   | Backup se possível, reparar placa
+Danfoss   | Alarm 38      | Internal fault     | Assistência técnica
+Mitsubishi| E.PE/E.PE6    | Memory device fault| Backup parâmetros, reparar placa de controle
+Yaskawa   | E08           | EEPROM Error       | Suprimir ruído, inicializar parâmetros
+A-B       | (varia)       | Parameter error    | Reset padrão fábrica
+Delta     | codE / cF3.x  | Password/Hardware  | Verificar senha, assistência técnica
+Omron     | E08           | EEPROM Error       | Suprimir ruído, inicializar parâmetros
+
+================================================================================
+6. CHECKLIST DE MANUTENÇÃO PREVENTIVA E SEGURANÇA
+================================================================================
+
+6.1 SEGURANÇA ELÉTRICA (OBRIGATÓRIO)
+------------------------------------------------------------
+NUNCA trabalhe em um inversor energizado. O barramento CC mantém carga
+perigosa mesmo após desligar.
+
+Procedimento de desenergização segura:
+1. Dê STOP no motor e aguarde parada completa.
+2. Desligue o disjuntor/contator de alimentação do inversor.
+3. APLIQUE LOCKOUT/TAGOUT (bloqueie o disjuntor e coloque etiqueta).
+4. AGUARDE o tempo de descarga do barramento CC (consulte manual: geralmente 3 a 10 minutos, alguns modelos grandes até 15-30 min).
+5. VERIFIQUE com multímetro que não há tensão entre P/+ e N/- (barramento CC) e entre as fases de entrada/saída.
+6. Somente então abra a caixa do inversor para trabalho interno.
+
+EQUIPAMENTO DE PROTEÇÃO INDIVIDUAL (EPI):
+- Luvas diétricas adequadas à tensão.
+- Óculos de proteção / face shield.
+- Botas isolantes.
+- Roupas adequadas (sem objetos metálicos soltos).
+
+6.2 MANUTENÇÃO PREVENTIVA PERIÓDICA
+------------------------------------------------------------
+Mensal:
+- Limpar filtros de ar e entradas de ventilação.
+- Verificar se ventiladores estão girando livremente.
+- Verificar borboletas/bornes de potência quanto a aquecimento (termovisão ou toque com luvas após operação).
+
+Semestral:
+- Apertar todos os bornes de potência e controle (torque conforme manual).
+- Limpar dissipador de calor com ar comprimido seco.
+- Verificar estado do capacitor de barramento CC (inchaço, vazamento).
+- Verificar funcionamento do resistor de frenagem e chopper (se aplicável).
+
+Anual:
+- Teste de isolação do motor e cabos com megger (500V CC, mínimo 1 MΩ).
+- Verificar tensão de entrada da rede (dentro da especificação do inversor).
+- Atualizar firmware se houver versões novas com correções críticas.
+- Fazer backup de todos os parâmetros (cartão de memória, software PC ou anotação manual).
+
+6.3 TESTE DE ISOLAMENTO (MEGGER)
+------------------------------------------------------------
+- Sempre DESCONECTE o motor do inversor antes de fazer o teste de isolação.
+- O teste de isolação com o inversor conectado PODE DANIFICAR o estágio de potência (IGBTs).
+- Use megger de 500V CC para motores de baixa tensão (220V-480V).
+- Valor aceitável: geralmente acima de 1 MΩ (quanto maior, melhor).
+- Teste fase-fase e fase-terra para motor e cabos separadamente.
+
+6.4 QUANDO NÃO RESETAR UMA FALHA REPETIDAMENTE
+------------------------------------------------------------
+NÃO resetar e religar repetidamente nestes casos:
+- Sobrecorrente repetida (F001, F0001, E.OC1, oC, oc): pode queimar definitivamente os IGBTs.
+- Curto-circuito / falha à terra (SCF, GF, GFF, F013, F012): indica dano no motor, cabo ou inversor.
+- Superaquecimento repetido (OHF, F0004, E.FIN): indica problema de ventilação ou sobrecarga crônica.
+- Falha de memória/EEPROM: indica problema na placa de controle.
+
+Sempre investigue e corrija a causa raiz antes de resetar. Em caso de dúvida, chame assistência técnica autorizada.
+
+================================================================================
+7. GLOSSÁRIO DE TERMOS TÉCNICOS
+================================================================================
+
+AC Drive / VFD: Inversor de frequência / Variador de frequência.
+Barramento CC (DC Link): Circuito intermediário de corrente contínua entre retificador e inversor.
+ETR (Electronic Thermal Relay): Proteção térmica eletrônica que modela a temperatura do motor.
+IHM (Interface Homem-Máquina): Teclado/display do inversor para operação e programação.
+IGBT: Transistor bipolar de gate isolado, chave de potência usado no inversor.
+PWM (Pulse Width Modulation): Modulação por largura de pulso, técnica para sintetizar onda CA a partir de CC.
+V/f (Volts per Hertz): Controle escalar onde tensão e frequência variam proporcionalmente.
+Controle vetorial: Controle avançado que separa a corrente em componentes de fluxo e torque.
+Sensorless: Vetorial sem encoder, estima a posição do rotor matematicamente.
+STO (Safe Torque Off): Função de segurança que remove o torque do motor de forma segura.
+Rampa de aceleração/desaceleração: Tempo para variar a frequência de saída.
+Torque boost: Aumento de tensão em baixa frequência para melhorar torque de partida (V/f).
+Autotuning: Procedimento automático para identificar parâmetros do motor (resistência, indutância, etc.).
+Megger: Teste de isolação elétrica com alta tensão CC.
+Lockout/Tagout: Procedimento de bloqueio e sinalização de fontes de energia durante manutenção.
+Fault / Falha: Condição que desliga o inversor para proteção.
+Alarm / Alarme: Condição de aviso, inversor pode continuar operando com limitações.
+Trip: Desligamento do inversor devido a uma falha.
+Reset: Limpeza de uma falha após correção da causa.
+HMI / Keypad / Operator Panel: Sinônimos de IHM em diferentes marcas.
+
+================================================================================
+8. COMO USAR ESTE DOCUMENTO E LIMITAÇÕES
+================================================================================
+
+COMO USAR:
+1. Identifique a MARCA e o MODELO exato do inversor na etiqueta do equipamento.
+2. Vá à seção correspondente da marca (4.1 a 4.14).
+3. Para configurar: use os parâmetros principais listados e a metodologia da Seção 3.
+4. Para diagnosticar um erro: procure o código na tabela da marca ou na Seção 5 (tabela comparativa).
+5. Aplique os 3 tópicos: Descrição → Por que deu → Como resolver.
+6. Se o modelo não estiver listado: consulte o manual de programação e o manual de falhas do fabricante,
+   aplicando a mesma metodologia desta síntese.
+
+LIMITAÇÕES:
+- Este documento NÃO substitui o manual original do fabricante.
+- Códigos de parâmetros e erros podem variar entre versões de firmware do mesmo modelo.
+- Algumas marcas têm centenas de parâmetros; apenas os principais foram listados aqui.
+- Para reparo de hardware (placas de potência, IGBTs, pré-carga), procure assistência técnica autorizada.
+- Sempre siga as normas de segurança elétrica (NR-10 no Brasil) e os procedimentos de lockout/tagout.
+
+================================================================================
+FIM DO DOCUMENTO - APRENDIZADO INVERX
+================================================================================
+PROJETO INVERX 2.0 - Especialização em Inversores de Frequência
+Gerado em: 12/12/2026
+================================================================================

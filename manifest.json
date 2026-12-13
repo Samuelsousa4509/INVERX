@@ -1,0 +1,26 @@
+{
+  "name": "INVERX - Inversores de Frequência",
+  "short_name": "INVERX",
+  "description": "Guia técnico para eletricistas industriais: parametrização e diagnóstico de erros de inversores de frequência (VFD).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "industrial", "electronics"],
+  "lang": "pt-BR"
+}

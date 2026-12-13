@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" value="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="INVERX">
+    <meta name="description" content="Guia técnico de inversores de frequência para eletricistas industriais - Parametrização e diagnóstico de erros">
+
+    <title>INVERX - Inversores de Frequência</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================== TELA 1: INÍCIO ==================== -->
+    <section id="tela-inicio" class="tela active">
+        <div class="container">
+            <div class="logo-wrapper">
+                <img src="2logotipo INVERX.png" alt="Logo INVERX" class="logo">
+            </div>
+            <div class="slogan">Guia técnico para eletricistas industriais</div>
+            <button class="btn-primary btn-grande" id="btn-iniciar">Iniciar</button>
+        </div>
+    </section>
+
+    <!-- ==================== TELA 2: PRINCIPAL ==================== -->
+    <section id="tela-principal" class="tela hidden">
+        <div class="container">
+            <div class="logo-wrapper pequena">
+                <img src="2logotipo INVERX.png" alt="Logo INVERX" class="logo">
+            </div>
+            <h1 class="pergunta">O que você quer fazer hoje??</h1>
+            <div class="botoes-principais">
+                <button class="btn-primary btn-grande" id="btn-parametrizar">Parametrizar inversor</button>
+                <button class="btn-secundario btn-grande" id="btn-diagnosticar">Diagnosticar erro</button>
+                <button class="btn-calculo btn-grande" id="btn-calcular">Calcular dimensionamento</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: SELEÇÃO DE MARCA (PARAMETRIZAR) ==================== -->
+    <section id="tela-marca-param" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-param-1">← Voltar</button>
+                <span class="titulo-tela">Parametrizar inversor</span>
+            </div>
+            <p class="subtitulo">Selecione a marca do inversor:</p>
+            <div class="grid-marcas" id="grid-marcas-param">
+                <!-- Marcas injetadas pelo JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: SELEÇÃO DE MODELO (PARAMETRIZAR) ==================== -->
+    <section id="tela-modelo-param" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-param-2">← Voltar</button>
+                <span class="titulo-tela" id="titulo-modelo-param">Modelo</span>
+            </div>
+            <p class="subtitulo" id="subtitulo-modelo-param">Selecione o modelo:</p>
+            <div class="grid-modelos" id="grid-modelos-param">
+                <!-- Modelos injetados pelo JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: PARÂMETROS DE PARAMETRIZAÇÃO ==================== -->
+    <section id="tela-parametros" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-parametros">← Voltar</button>
+                <span class="titulo-tela" id="titulo-parametros">Parâmetros</span>
+            </div>
+            <p class="subtitulo">Códigos para colocar no IHM:</p>
+            <div class="lista-parametros" id="lista-parametros">
+                <!-- Parâmetros injetados pelo JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: SELEÇÃO DE MARCA (DIAGNOSTICAR) ==================== -->
+    <section id="tela-marca-diag" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-diag-1">← Voltar</button>
+                <span class="titulo-tela">Diagnosticar erro</span>
+            </div>
+            <p class="subtitulo">Selecione a marca do inversor:</p>
+            <div class="grid-marcas" id="grid-marcas-diag">
+                <!-- Marcas injetadas pelo JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: SELEÇÃO DE MODELO (DIAGNOSTICAR) ==================== -->
+    <section id="tela-modelo-diag" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-diag-2">← Voltar</button>
+                <span class="titulo-tela" id="titulo-modelo-diag">Modelo</span>
+            </div>
+            <p class="subtitulo" id="subtitulo-modelo-diag">Selecione o modelo:</p>
+            <div class="grid-modelos" id="grid-modelos-diag">
+                <!-- Modelos injetados pelo JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: DIGITAR CÓDIGO DE ERRO ==================== -->
+    <section id="tela-digitar-erro" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-digitar-erro">← Voltar</button>
+                <span class="titulo-tela" id="titulo-digitar-erro">Código do erro</span>
+            </div>
+            <p class="subtitulo" id="subtitulo-digitar-erro">Digite o código exibido no inversor:</p>
+            <div class="input-erro-container">
+                <input type="text" id="input-codigo-erro" maxlength="20" placeholder="Ex: F001, oC, 2310, OCF..." autocomplete="off" spellcheck="false">
+                <button class="btn-buscar-erro" id="btn-buscar-erro">Buscar</button>
+            </div>
+            <div class="dica-erro">Dica: use apenas letras e números, sem espaços</div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: RESULTADO DO ERRO ==================== -->
+    <section id="tela-resultado-erro" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-resultado-erro">← Voltar</button>
+                <span class="titulo-tela">Resultado</span>
+            </div>
+            <div class="card-erro">
+                <div class="codigo-erro-display" id="codigo-erro-display">Código: --</div>
+                <div class="topico">
+                    <span class="numero-topico">1</span>
+                    <span class="titulo-topico">Descrição do código de erro</span>
+                    <p class="texto-topico" id="descricao-erro">--</p>
+                </div>
+                <div class="topico">
+                    <span class="numero-topico">2</span>
+                    <span class="titulo-topico">Porque deu esse erro?</span>
+                    <p class="texto-topico" id="causa-erro">--</p>
+                </div>
+                <div class="topico">
+                    <span class="numero-topico">3</span>
+                    <span class="titulo-topico">Como resolver esse erro?</span>
+                    <p class="texto-topico" id="solucao-erro">--</p>
+                </div>
+            </div>
+            <div class="alerta-seguranca" style="margin-top:1.5rem;">
+                ⚠️ Antes de qualquer intervenção, desenergize o equipamento e siga o procedimento de Lockout/Tagout (NR-10).
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TELA: CALCULADORA DE DIMENSIONAMENTO ==================== -->
+    <section id="tela-calculadora" class="tela hidden">
+        <div class="container">
+            <div class="navbar">
+                <button class="btn-voltar" id="voltar-calculadora">← Voltar</button>
+                <span class="titulo-tela">Dimensionamento</span>
+            </div>
+            <p class="subtitulo">Calcule corrente, seção de cabo e disjuntor</p>
+
+            <div class="card-calculo">
+                <div class="linha-input">
+                    <label>Potência do motor</label>
+                    <div class="input-com-unidade">
+                        <input type="number" id="input-potencia" placeholder="Ex: 5,5" step="0.1" min="0">
+                        <select id="select-unidade">
+                            <option value="cv">CV</option>
+                            <option value="kw">kW</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="linha-input">
+                    <label>Tensão de alimentação</label>
+                    <div class="input-com-unidade">
+                        <input type="number" id="input-tensao" placeholder="Ex: 380" step="1" min="0">
+                        <select id="select-fase">
+                            <option value="3">Trifásico (3F)</option>
+                            <option value="1">Monofásico (1F)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-calcular-resultado" id="btn-executar-calculo">CALCULAR</button>
+
+                <div class="resultado-calculo" id="resultado-calculo" style="display:none;">
+                    <div class="linha-resultado">
+                        <span class="rotulo">Corrente nominal (In):</span>
+                        <span class="valor" id="resultado-corrente">-- A</span>
+                    </div>
+                    <div class="linha-resultado">
+                        <span class="rotulo">Corrente de partida (estimada):</span>
+                        <span class="valor" id="resultado-partida">-- A</span>
+                    </div>
+                    <div class="linha-resultado">
+                        <span class="rotulo">Seção mínima do cabo:</span>
+                        <span class="valor" id="resultado-cabo">-- mm²</span>
+                    </div>
+                    <div class="linha-resultado">
+                        <span class="rotulo">Disjuntor (termomagnético):</span>
+                        <span class="valor" id="resultado-disjuntor">-- A</span>
+                    </div>
+                    <div class="linha-resultado">
+                        <span class="rotulo">Contactor (AC-3):</span>
+                        <span class="valor" id="resultado-contactor">-- A</span>
+                    </div>
+                </div>
+
+                <div class="nota-calculo">
+                    <small>Valores estimados para motores de indução trifásicos (cos φ ≈ 0,85, rendimento ≈ 0,90). Confirme sempre com a placa do motor e normas locais (NR-10 / ABNT NBR 5410).</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>
